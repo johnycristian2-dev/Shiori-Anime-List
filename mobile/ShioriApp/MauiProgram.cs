@@ -22,9 +22,10 @@ public static class MauiProgram
             .UseMauiApp<App>()
             .ConfigureFonts(fonts =>
             {
-                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                fonts.AddFont("OpenSans-Semibold.ttf", "Display");
+                // Mesmas fontes do site (Google Fonts, licença OFL — ver FONTES-LICENCA-OFL.txt)
+                fonts.AddFont("MPLUSRounded1c-Regular.ttf", "Body");
+                fonts.AddFont("MPLUSRounded1c-Bold.ttf", "BodyBold");
+                fonts.AddFont("DelaGothicOne-Regular.ttf", "Display");
             });
 
         // Serviços (Shiori.Core)
@@ -37,6 +38,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ProfileService>();
 
         // Telas + ViewModels
+        builder.Services.AddTransient<StartPage>();
         builder.Services.AddTransient<LoginPage>().AddTransient<LoginViewModel>();
         builder.Services.AddTransient<HomePage>().AddTransient<HomeViewModel>();
         builder.Services.AddTransient<SearchPage>().AddTransient<SearchViewModel>();
@@ -54,6 +56,22 @@ public static class MauiProgram
         builder.Services.AddTransient<ForYouPage>().AddTransient<ForYouViewModel>();
         builder.Services.AddTransient<PublicProfilePage>().AddTransient<PublicProfileViewModel>();
         builder.Services.AddTransient<WebPage>();
+
+        // Campos de texto sem o sublinhado do Android (os campos do Shiori têm moldura própria)
+        Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("SemSublinhado", (handler, _) =>
+        {
+#if ANDROID
+            handler.PlatformView.BackgroundTintList =
+                Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+#endif
+        });
+        Microsoft.Maui.Handlers.SearchBarHandler.Mapper.AppendToMapping("SemSublinhado", (handler, _) =>
+        {
+#if ANDROID
+            var plate = handler.PlatformView.FindViewById(handler.PlatformView.Context!.Resources!.GetIdentifier("search_plate", "id", "android"));
+            plate?.SetBackgroundColor(Android.Graphics.Color.Transparent);
+#endif
+        });
 
 #if DEBUG
         builder.Logging.AddDebug();

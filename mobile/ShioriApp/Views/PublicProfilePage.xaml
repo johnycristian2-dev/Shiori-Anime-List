@@ -67,21 +67,21 @@
                     <Label Text="♥ Favoritos" Style="{StaticResource SectionTitle}" Margin="16,8,16,0" />
                     <CollectionView ItemsSource="{Binding Data.Favorites}" ItemTemplate="{StaticResource CoverItem}" HeightRequest="190" SelectionMode="None">
                         <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" /></CollectionView.ItemsLayout>
-                        <CollectionView.Header><BoxView WidthRequest="6" Color="Transparent" /></CollectionView.Header>
+                        <CollectionView.Header><ContentView WidthRequest="14" /></CollectionView.Header>
                         <CollectionView.EmptyView><Label Text="Nenhum favorito ainda." Style="{StaticResource Muted}" Margin="16,0" /></CollectionView.EmptyView>
                     </CollectionView>
 
                     <Label Text="Vendo agora" Style="{StaticResource SectionTitle}" Margin="16,8,16,0" />
                     <CollectionView ItemsSource="{Binding Data.Watching}" ItemTemplate="{StaticResource CoverItem}" HeightRequest="190" SelectionMode="None">
                         <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" /></CollectionView.ItemsLayout>
-                        <CollectionView.Header><BoxView WidthRequest="6" Color="Transparent" /></CollectionView.Header>
+                        <CollectionView.Header><ContentView WidthRequest="14" /></CollectionView.Header>
                         <CollectionView.EmptyView><Label Text="Nada no momento." Style="{StaticResource Muted}" Margin="16,0" /></CollectionView.EmptyView>
                     </CollectionView>
 
                     <Label Text="Melhores completos" Style="{StaticResource SectionTitle}" Margin="16,8,16,0" />
                     <CollectionView ItemsSource="{Binding Data.TopCompleted}" ItemTemplate="{StaticResource CoverItem}" HeightRequest="190" SelectionMode="None">
                         <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" /></CollectionView.ItemsLayout>
-                        <CollectionView.Header><BoxView WidthRequest="6" Color="Transparent" /></CollectionView.Header>
+                        <CollectionView.Header><ContentView WidthRequest="14" /></CollectionView.Header>
                     </CollectionView>
 
                     <Button Text="Conquistas, seguir e comentários (no site)" Margin="16,8,16,0" Command="{Binding OpenOnSiteCommand}"

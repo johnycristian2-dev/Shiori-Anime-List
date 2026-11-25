@@ -26,9 +26,9 @@
                         </BoxView.Background>
                     </BoxView>
                     <Grid ColumnDefinitions="110,*" ColumnSpacing="14" Padding="16,0" VerticalOptions="End">
-                        <Border StrokeThickness="2" Stroke="{StaticResource Line}" StrokeShape="RoundRectangle 12" HeightRequest="160">
+                        <controls:MangaFrame Accent="{Binding Summary.Color, Converter={StaticResource HexColor}}" Radius="14" HeightRequest="168">
                             <Image Source="{Binding Summary.Cover}" Aspect="AspectFill" />
-                        </Border>
+                        </controls:MangaFrame>
                         <VerticalStackLayout Grid.Column="1" VerticalOptions="End" Spacing="4">
                             <Label Text="{Binding Summary.DisplayTitle}" Style="{StaticResource Display}" FontSize="20" />
                             <Label Text="{Binding Summary.TitleNative}" Style="{StaticResource Muted}" />
@@ -47,7 +47,7 @@
                 </Border>
 
                 <!-- Minha lista -->
-                <Border Style="{StaticResource Card}" Margin="16,0" Padding="14">
+                <controls:MangaFrame Margin="16,0" Inner="14" Accent="{StaticResource Cyan}">
                     <VerticalStackLayout Spacing="12">
                         <Grid ColumnDefinitions="*,Auto">
                             <Label Text="NA MINHA LISTA" Style="{StaticResource Caption}" VerticalOptions="Center" />
@@ -89,7 +89,7 @@
                             </HorizontalStackLayout>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
-                </Border>
+                </controls:MangaFrame>
 
                 <!-- Gêneros -->
                 <FlexLayout BindableLayout.ItemsSource="{Binding Summary.Genres}" Wrap="Wrap" Margin="16,0">
@@ -104,7 +104,7 @@
 
                 <!-- Sinopse -->
                 <VerticalStackLayout Margin="16,0" Spacing="6">
-                    <Label Text="Sinopse" Style="{StaticResource SectionTitle}" />
+                    <controls:SectionHeader Title="Sinopse" Jp="あらすじ" Padding="0,12,0,0" />
                     <Label Text="{Binding Detail.Description}" TextColor="{StaticResource Ink}" LineHeight="1.3" />
                     <!-- Estúdios: toque abre a página do estúdio -->
                     <FlexLayout BindableLayout.ItemsSource="{Binding StudioRefs}" Wrap="Wrap" Margin="0,4,0,0">
@@ -122,12 +122,12 @@
                 </VerticalStackLayout>
 
                 <!-- Personagens -->
-                <Label Text="Personagens" Style="{StaticResource SectionTitle}" Margin="16,4,16,0" />
+                <controls:SectionHeader Title="Personagens" Jp="キャラクター" />
                 <CollectionView ItemsSource="{Binding Detail.Characters}" HeightRequest="150" SelectionMode="None">
                     <CollectionView.ItemsLayout>
                         <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
                     </CollectionView.ItemsLayout>
-                    <CollectionView.Header><BoxView WidthRequest="6" Color="Transparent" /></CollectionView.Header>
+                    <CollectionView.Header><ContentView WidthRequest="14" /></CollectionView.Header>
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="ani:CharacterSummary">
                             <VerticalStackLayout WidthRequest="90" Spacing="4">

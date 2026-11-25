@@ -8,98 +8,173 @@
              x:Class="ShioriApp.Views.HomePage"
              x:DataType="vm:HomeViewModel"
              x:Name="Page"
-             Title="Início"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource Bg}">
 
-    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsLoading}" RefreshColor="{StaticResource Pink}">
-        <ScrollView>
-            <VerticalStackLayout Padding="0,8,0,24" Spacing="8">
+    <ContentPage.Resources>
+        <!-- Atalho em quadro de mangá (grade do topo) -->
+        <Style x:Key="Tile" TargetType="controls:MangaFrame">
+            <Setter Property="Inner" Value="12" />
+            <Setter Property="Radius" Value="16" />
+            <Setter Property="Depth" Value="4" />
+        </Style>
+    </ContentPage.Resources>
 
-                <HorizontalStackLayout Padding="16,8" Spacing="8">
-                    <Label Text="栞" FontSize="28" TextColor="{StaticResource Pink}" VerticalOptions="Center" />
-                    <Label Text="SHIORI" Style="{StaticResource Display}" VerticalOptions="Center" />
-                </HorizontalStackLayout>
+    <Grid>
+        <controls:GlowBackdrop />
+        <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsLoading}" RefreshColor="{StaticResource Pink}">
+            <ScrollView>
+                <VerticalStackLayout Padding="0,0,0,32" Spacing="6">
 
-                <!-- Atalhos para as telas de descoberta -->
-                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Padding="16,0">
-                    <HorizontalStackLayout Spacing="8">
-                        <Button Text="📅 Calendário" Command="{Binding OpenNativeCommand}" CommandParameter="calendar" Style="{StaticResource QuickLink}" />
-                        <Button Text="✨ Pra você" Command="{Binding OpenNativeCommand}" CommandParameter="foryou" Style="{StaticResource QuickLink}" />
-                        <Button Text="💫 Swipe" Command="{Binding OpenNativeCommand}" CommandParameter="swipe" Style="{StaticResource QuickLink}" />
-                        <Button Text="🧭 Explorar" Command="{Binding OpenNativeCommand}" CommandParameter="explore" Style="{StaticResource QuickLink}" />
-                        <Button Text="🎲 Roleta" Command="{Binding OpenNativeCommand}" CommandParameter="roulette" Style="{StaticResource QuickLink}" />
-                    </HorizontalStackLayout>
-                </ScrollView>
+                    <!-- Saudação -->
+                    <Grid ColumnDefinitions="*,Auto" Padding="20,40,20,8">
+                        <VerticalStackLayout Spacing="0">
+                            <Label Text="{Binding GreetingJp}" FontFamily="BodyBold" FontSize="12" TextColor="{StaticResource Pink}" CharacterSpacing="2" />
+                            <Label Text="{Binding Greeting, StringFormat='{0}!'}" Style="{StaticResource Display}" FontSize="28" />
+                            <Label Text="O que vamos ver hoje?" Style="{StaticResource Muted}" FontSize="14" />
+                        </VerticalStackLayout>
+                        <controls:LogoTile Grid.Column="1" Size="52" VerticalOptions="Center" />
+                    </Grid>
 
-                <controls:ErrorView />
+                    <controls:ErrorView />
 
-                <!-- Continuar assistindo -->
-                <VerticalStackLayout IsVisible="{Binding HasContinue}" Spacing="8">
-                    <Label Text="Continuar assistindo" Style="{StaticResource SectionTitle}" Margin="16,8,16,0" />
-                    <CollectionView ItemsSource="{Binding ContinueWatching}" HeightRequest="112" SelectionMode="None">
-                        <CollectionView.ItemsLayout>
-                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
-                        </CollectionView.ItemsLayout>
-                        <CollectionView.Header><BoxView WidthRequest="6" Color="Transparent" /></CollectionView.Header>
-                        <CollectionView.ItemTemplate>
-                            <DataTemplate x:DataType="list:ListEntryView">
-                                <Border Style="{StaticResource Card}" WidthRequest="280" Padding="8">
-                                    <Border.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding MediaId}" />
-                                    </Border.GestureRecognizers>
-                                    <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="10">
-                                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" HeightRequest="88">
-                                            <Image Source="{Binding Cover}" Aspect="AspectFill" />
-                                        </Border>
-                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
-                                            <Label Text="{Binding Title}" MaxLines="2" LineBreakMode="TailTruncation" TextColor="{StaticResource Ink}" FontAttributes="Bold" />
-                                            <Label Text="{Binding ProgressText, StringFormat='Episódio {0}'}" Style="{StaticResource Muted}" />
-                                        </VerticalStackLayout>
-                                        <Button Grid.Column="2" Text="+1" Style="{StaticResource Square}" VerticalOptions="Center"
-                                                Command="{Binding IncrementCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding .}" />
-                                    </Grid>
+                    <!-- Destaque: EM ALTA #1 -->
+                    <controls:MangaFrame Margin="16,8,16,8" Depth="6" HeightRequest="256" IsVisible="{Binding HasHero}"
+                                         Accent="{Binding Hero.Color, Converter={StaticResource HexColor}}">
+                        <controls:MangaFrame.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenMediaCommand}" CommandParameter="{Binding Hero.Id}" />
+                        </controls:MangaFrame.GestureRecognizers>
+                        <Grid>
+                            <Image Source="{Binding Hero.HeroImage}" Aspect="AspectFill" />
+                            <BoxView>
+                                <BoxView.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#330c0a1d" Offset="0" />
+                                        <GradientStop Color="#F20c0a1d" Offset="0.92" />
+                                    </LinearGradientBrush>
+                                </BoxView.Background>
+                            </BoxView>
+                            <HorizontalStackLayout Spacing="8" Margin="14" VerticalOptions="Start">
+                                <Border Style="{StaticResource Sticker}" BackgroundColor="{StaticResource Pink}">
+                                    <Label Text="EM ALTA #1" FontFamily="BodyBold" FontSize="12" TextColor="{StaticResource OnPink}" />
                                 </Border>
+                                <Label Text="トレンド" FontFamily="BodyBold" FontSize="13" TextColor="{StaticResource Ink}" VerticalOptions="Center" Opacity="0.8" />
+                            </HorizontalStackLayout>
+                            <VerticalStackLayout VerticalOptions="End" Padding="16,0,16,14" Spacing="6">
+                                <Label Text="{Binding Hero.DisplayTitle}" Style="{StaticResource Display}" FontSize="22" MaxLines="2" LineBreakMode="TailTruncation" />
+                                <HorizontalStackLayout Spacing="10">
+                                    <Label Text="{Binding Hero.AverageScore, StringFormat='★ {0}%'}" TextColor="{StaticResource Yellow}" FontFamily="BodyBold"
+                                           IsVisible="{Binding Hero.AverageScore, Converter={StaticResource HasValue}}" />
+                                    <Label Text="{Binding HeroGenres}" Style="{StaticResource Muted}" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Spacing="12" Margin="0,4,0,0">
+                                    <Button Text="Ver detalhes" Command="{Binding OpenMediaCommand}" CommandParameter="{Binding Hero.Id}" Padding="14,8" FontSize="13" />
+                                    <Button Text="+ Quero ver" Style="{StaticResource Secondary}" Command="{Binding AddHeroCommand}" Padding="14,8" FontSize="13" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </controls:MangaFrame>
+
+                    <!-- Atalhos de descoberta -->
+                    <controls:SectionHeader Title="Descobrir" Jp="発見" />
+                    <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="14" Padding="16,0,22,6">
+                        <controls:MangaFrame Style="{StaticResource Tile}">
+                            <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="calendar" /></controls:MangaFrame.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4"><Label Text="📅" FontSize="24" /><Label Text="Calendário" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                        </controls:MangaFrame>
+                        <controls:MangaFrame Grid.Column="1" Style="{StaticResource Tile}" Accent="{StaticResource Cyan}">
+                            <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="foryou" /></controls:MangaFrame.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4"><Label Text="✨" FontSize="24" /><Label Text="Pra você" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                        </controls:MangaFrame>
+                        <controls:MangaFrame Grid.Column="2" Style="{StaticResource Tile}" Accent="{StaticResource Yellow}">
+                            <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="swipe" /></controls:MangaFrame.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4"><Label Text="💫" FontSize="24" /><Label Text="Swipe" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                        </controls:MangaFrame>
+                        <controls:MangaFrame Grid.Row="1" Style="{StaticResource Tile}" Accent="{StaticResource Cyan}">
+                            <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="explore" /></controls:MangaFrame.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4"><Label Text="🧭" FontSize="24" /><Label Text="Explorar" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                        </controls:MangaFrame>
+                        <controls:MangaFrame Grid.Row="1" Grid.Column="1" Style="{StaticResource Tile}" Accent="{StaticResource Yellow}">
+                            <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="roulette" /></controls:MangaFrame.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4"><Label Text="🎲" FontSize="24" /><Label Text="Roleta" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                        </controls:MangaFrame>
+                        <controls:MangaFrame Grid.Row="1" Grid.Column="2" Style="{StaticResource Tile}">
+                            <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="//more" /></controls:MangaFrame.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4"><Label Text="🎮" FontSize="24" /><Label Text="Jogos e +" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                        </controls:MangaFrame>
+                    </Grid>
+
+                    <!-- Continuar assistindo -->
+                    <VerticalStackLayout IsVisible="{Binding HasContinue}">
+                        <controls:SectionHeader Title="Continuar assistindo" Jp="視聴中" />
+                        <CollectionView ItemsSource="{Binding ContinueWatching}" HeightRequest="124" SelectionMode="None">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="14" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.Header><ContentView WidthRequest="10" /></CollectionView.Header>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="list:ListEntryView">
+                                    <controls:MangaFrame WidthRequest="296" Inner="10" Accent="{StaticResource Cyan}" Depth="4">
+                                        <controls:MangaFrame.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding MediaId}" />
+                                        </controls:MangaFrame.GestureRecognizers>
+                                        <Grid ColumnDefinitions="62,*,Auto" ColumnSpacing="12">
+                                            <Border StrokeThickness="2" Stroke="#000" StrokeShape="RoundRectangle 10" HeightRequest="90">
+                                                <Image Source="{Binding Cover}" Aspect="AspectFill" />
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="6">
+                                                <Label Text="{Binding Title}" MaxLines="2" LineBreakMode="TailTruncation" Style="{StaticResource Strong}" />
+                                                <Border Style="{StaticResource Chip}" Padding="8,2" HorizontalOptions="Start" Stroke="{StaticResource Cyan}">
+                                                    <Label Text="{Binding ProgressText, StringFormat='Ep {0}'}" FontSize="12" TextColor="{StaticResource Cyan}" FontFamily="BodyBold" />
+                                                </Border>
+                                            </VerticalStackLayout>
+                                            <Button Grid.Column="2" Text="+1" Style="{StaticResource Square}" VerticalOptions="Center"
+                                                    BackgroundColor="{StaticResource Pink}" TextColor="{StaticResource OnPink}"
+                                                    Command="{Binding IncrementCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding .}" />
+                                        </Grid>
+                                    </controls:MangaFrame>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+
+                    <!-- Em alta -->
+                    <controls:SectionHeader Title="Em alta" Jp="トレンド" />
+                    <CollectionView ItemsSource="{Binding Trending}" HeightRequest="{OnIdiom Phone=246, Default=272}" SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="14" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.Header><ContentView WidthRequest="10" /></CollectionView.Header>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="ani:MediaSummary">
+                                <controls:MediaCard>
+                                    <controls:MediaCard.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding Id}" />
+                                    </controls:MediaCard.GestureRecognizers>
+                                </controls:MediaCard>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                    <!-- Temporada atual -->
+                    <controls:SectionHeader Title="{Binding SeasonTitle}" Jp="今期" Subtitle="Os mais populares da temporada" />
+                    <CollectionView ItemsSource="{Binding Season}" HeightRequest="{OnIdiom Phone=246, Default=272}" SelectionMode="None">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Horizontal" ItemSpacing="14" />
+                        </CollectionView.ItemsLayout>
+                        <CollectionView.Header><ContentView WidthRequest="10" /></CollectionView.Header>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="ani:MediaSummary">
+                                <controls:MediaCard>
+                                    <controls:MediaCard.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding Id}" />
+                                    </controls:MediaCard.GestureRecognizers>
+                                </controls:MediaCard>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>
                 </VerticalStackLayout>
-
-                <!-- Em alta -->
-                <Label Text="Em alta" Style="{StaticResource SectionTitle}" Margin="16,12,16,0" />
-                <CollectionView ItemsSource="{Binding Trending}" HeightRequest="{OnIdiom Phone=230, Default=260}" SelectionMode="None">
-                    <CollectionView.ItemsLayout>
-                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
-                    </CollectionView.ItemsLayout>
-                    <CollectionView.Header><BoxView WidthRequest="4" Color="Transparent" /></CollectionView.Header>
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="ani:MediaSummary">
-                            <controls:MediaCard>
-                                <controls:MediaCard.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding Id}" />
-                                </controls:MediaCard.GestureRecognizers>
-                            </controls:MediaCard>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-
-                <!-- Temporada atual -->
-                <Label Text="{Binding SeasonTitle}" Style="{StaticResource SectionTitle}" Margin="16,12,16,0" />
-                <CollectionView ItemsSource="{Binding Season}" HeightRequest="{OnIdiom Phone=230, Default=260}" SelectionMode="None">
-                    <CollectionView.ItemsLayout>
-                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
-                    </CollectionView.ItemsLayout>
-                    <CollectionView.Header><BoxView WidthRequest="4" Color="Transparent" /></CollectionView.Header>
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="ani:MediaSummary">
-                            <controls:MediaCard>
-                                <controls:MediaCard.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding Id}" />
-                                </controls:MediaCard.GestureRecognizers>
-                            </controls:MediaCard>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </VerticalStackLayout>
-        </ScrollView>
-    </RefreshView>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
 </ContentPage>

@@ -1,22 +1,25 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Cartão de anime/mangá: capa + título. Usado no Início e na Busca. -->
+<!--
+  Cartão de anime/mangá: capa em "quadro de mangá" — borda preta e sombra dura na cor da própria capa
+  (a cor que o AniList dá para cada título, como a cor de destaque do site).
+-->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ani="clr-namespace:Shiori.Core.AniList;assembly=Shiori.Core"
+             xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
              x:Class="ShioriApp.Views.Controls.MediaCard"
              x:DataType="ani:MediaSummary">
-    <VerticalStackLayout Spacing="6" WidthRequest="{OnIdiom Phone=120, Default=140}">
-        <Border StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource Panel}"
-                HeightRequest="{OnIdiom Phone=170, Default=200}">
+    <VerticalStackLayout Spacing="8" WidthRequest="{OnIdiom Phone=124, Default=140}" Padding="0">
+        <controls:MangaFrame Accent="{Binding Color, Converter={StaticResource HexColor}}" Radius="14" Depth="5"
+                             HeightRequest="{OnIdiom Phone=180, Default=204}">
             <Grid>
                 <Image Source="{Binding Cover}" Aspect="AspectFill" />
-                <Border Style="{StaticResource Chip}" BackgroundColor="#CC0c0a1d" Padding="6,2"
-                        HorizontalOptions="End" VerticalOptions="Start" Margin="6"
+                <Border Style="{StaticResource Sticker}" Padding="6,1" HorizontalOptions="End" VerticalOptions="Start" Margin="6"
                         IsVisible="{Binding AverageScore, Converter={StaticResource HasValue}}">
-                    <Label Text="{Binding AverageScore, StringFormat='★ {0}%'}" FontSize="11" TextColor="{StaticResource Yellow}" FontAttributes="Bold" />
+                    <Label Text="{Binding AverageScore, StringFormat='★ {0}'}" FontSize="11" FontFamily="BodyBold" TextColor="#1a1240" />
                 </Border>
             </Grid>
-        </Border>
-        <Label Text="{Binding DisplayTitle}" MaxLines="2" LineBreakMode="TailTruncation" FontSize="13" TextColor="{StaticResource Ink}" />
+        </controls:MangaFrame>
+        <Label Text="{Binding DisplayTitle}" MaxLines="2" LineBreakMode="TailTruncation" FontSize="13" FontFamily="BodyBold" TextColor="{StaticResource Ink}" />
     </VerticalStackLayout>
 </ContentView>

@@ -26,6 +26,19 @@ public partial class HomeViewModel : BaseViewModel
     [ObservableProperty]
     public partial bool HasContinue { get; set; }
 
+    /// <summary>Destaque do topo: o anime nº 1 em alta.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHero), nameof(HeroGenres))]
+    public partial MediaSummary? Hero { get; set; }
+
+    public bool HasHero => Hero is not null;
+    public string HeroGenres => Hero is null ? "" : string.Join(" · ", Hero.Genres.Take(3));
+
+    /// <summary>"Bom dia", "Boa tarde" ou "Boa noite", pela hora do celular.</summary>
+    public string Greeting { get; } = DateTime.Now.Hour switch { < 5 => "Boa noite", < 12 => "Bom dia", < 18 => "Boa tarde", _ => "Boa noite" };
+
+    public string GreetingJp { get; } = DateTime.Now.Hour switch { < 5 => "こんばんは", < 12 => "おはよう", < 18 => "こんにちは", _ => "こんばんは" };
+
     public HomeViewModel(AniListClient anilist, ListService list)
     {
         _anilist = anilist;
@@ -54,7 +67,9 @@ public partial class HomeViewModel : BaseViewModel
         var seasonal = _anilist.SeasonAsync(year, season);
         var list = LoadListSafeAsync();
 
-        Replace(Trending, await trending);
+        var top = await trending;
+        Hero = top.FirstOrDefault();
+        Replace(Trending, top.Skip(1)); // o nº 1 já está no destaque
         Replace(Season, await seasonal);
         if (await list is { } doc) FillContinue(doc);
     }
@@ -68,6 +83,14 @@ public partial class HomeViewModel : BaseViewModel
     /// <summary>Atalhos do topo do Início (calendar, explore, swipe, roulette, foryou).</summary>
     [RelayCommand]
     private Task OpenNativeAsync(string route) => Navigation.OpenNativeAsync(route);
+
+    /// <summary>"+ Quero ver" no destaque.</summary>
+    [RelayCommand]
+    private Task AddHeroAsync() => Hero is not { } h ? Task.CompletedTask : RunAsync(async () =>
+    {
+        await _list.UpdateAsync(d => { if (d.Get(h.Id) is null) d.Upsert(h, ListStatus.PLANNING, ListService.Now()); });
+        await Shell.Current.DisplayAlertAsync("Adicionado!", $"{h.DisplayTitle} está em Quero ver.", "OK");
+    });
 
     /// <summary>+1 episódio direto do Início.</summary>
     [RelayCommand]

@@ -17,6 +17,17 @@ public partial class LoginViewModel(AuthService auth) : BaseViewModel
     [NotifyCanExecuteChangedFor(nameof(SignInCommand))]
     public partial string Password { get; set; } = "";
 
+    /// <summary>Mostrar ou esconder a senha (botão do olho).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HidePassword), nameof(EyeIcon))]
+    public partial bool ShowPassword { get; set; }
+
+    public bool HidePassword => !ShowPassword;
+    public string EyeIcon => ShowPassword ? "🙈" : "👁";
+
+    [RelayCommand]
+    private void TogglePassword() => ShowPassword = !ShowPassword;
+
     /// <summary>Se a sessão acabou sozinha (token expirado), explica na tela de Login.</summary>
     public void ShowSignOutReason()
     {

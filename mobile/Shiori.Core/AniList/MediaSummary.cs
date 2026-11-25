@@ -20,12 +20,16 @@ public sealed record MediaSummary(
     int? Year,
     string[] Genres,
     int? AverageScore,
-    string Type)
+    string Type,
+    string? Banner = null)
 {
     /// <summary>Título para a tela: inglês quando existe, senão romaji (como o site).</summary>
     public string DisplayTitle => TitleEnglish ?? Title;
 
     public bool IsManga => Type == "MANGA";
+
+    /// <summary>Imagem larga para destaques: o banner, ou a capa se não houver banner.</summary>
+    public string? HeroImage => Banner ?? Cover;
 
     /// <summary>Total de episódios (anime) ou capítulos (mangá), se conhecido.</summary>
     public int? Total => IsManga ? Chapters : Episodes;

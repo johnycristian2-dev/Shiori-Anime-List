@@ -18,6 +18,17 @@ public sealed class NotNullConverter : IValueConverter
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>"#e4c9a1" (cor da capa no AniList) → Color; sem cor, usa o rosa do Shiori.</summary>
+public sealed class HexToColorConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var color = value is string hex && hex.StartsWith('#') && Color.TryParse(hex, out var c) ? c : Color.FromArgb("#cbb2ff");
+        return targetType == typeof(Brush) ? new SolidColorBrush(color) : color;
+    }
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>Status da lista → cor do status (mesmas do site).</summary>
 public sealed class StatusColorConverter : IValueConverter
 {

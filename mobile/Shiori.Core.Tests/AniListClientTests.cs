@@ -25,9 +25,10 @@ public class AniListClientTests
 
         var m = Assert.Single(list);
         Assert.Equal(new MediaSummary(154587, 52991, "Sousou no Frieren", "Frieren: Beyond Journey's End", "葬送のフリーレン",
-            "https://img/xl.jpg", "#e4c9a1", "TV", 28, null, null, "JP", 2023, ["Adventure", "Drama"], 91, "ANIME") with { Genres = m.Genres }, m);
+            "https://img/xl.jpg", "#e4c9a1", "TV", 28, null, null, "JP", 2023, ["Adventure", "Drama"], 91, "ANIME") with { Genres = m.Genres, Banner = m.Banner }, m);
         Assert.Equal(["Adventure", "Drama"], m.Genres);
         Assert.Equal("Frieren: Beyond Journey's End", m.DisplayTitle);
+        Assert.Equal("https://img/banner.jpg", m.Banner); // destaque do Início usa o banner
 
         var (req, body) = http.Requests.Single();
         Assert.Equal(HttpMethod.Post, req.Method);

@@ -3,8 +3,8 @@
 namespace ShioriApp;
 
 /// <summary>
-/// Início do app: lê a sessão guardada e decide entre a tela de Login e as abas.
-/// Se a sessão acabar no meio do uso (token recusado ou "Sair"), volta para o Login.
+/// Início do app: o tema e o "volta para o Login" quando a sessão acaba no meio do uso
+/// (token recusado ou "Sair"). A decisão Login × Início fica na abertura (StartPage).
 /// </summary>
 public partial class App : Application
 {
@@ -21,22 +21,7 @@ public partial class App : Application
         });
     }
 
-    protected override Window CreateWindow(IActivationState? activationState)
-    {
-        var shell = new AppShell();
-        shell.Loaded += async (_, _) =>
-        {
-            var session = await _auth.RestoreAsync();
-#if DEBUG
-            // Só para testes de desenvolvimento: SHIORI_START=//home (ou detail?id=…) abre direto numa tela.
-            if (Environment.GetEnvironmentVariable("SHIORI_START") is { Length: > 0 } start)
-            {
-                await shell.GoToAsync(start.StartsWith("//") ? start : "//home/" + start);
-                return;
-            }
-#endif
-            await shell.GoToAsync(session is null ? "//login" : "//home");
-        };
-        return new Window(shell) { Title = "Shiori" };
-    }
+    /// <summary>A primeira tela do Shell é a abertura animada (StartPage), que decide Login ou Início.</summary>
+    protected override Window CreateWindow(IActivationState? activationState) =>
+        new(new AppShell()) { Title = "Shiori" };
 }

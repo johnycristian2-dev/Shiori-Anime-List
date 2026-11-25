@@ -94,7 +94,8 @@ public sealed partial class AniListClient(HttpClient http)
         (int?)m["seasonYear"],
         m["genres"]?.AsArray().Select(g => (string?)g).OfType<string>().ToArray() ?? [],
         (int?)m["averageScore"],
-        (string?)m["type"] ?? "ANIME");
+        (string?)m["type"] ?? "ANIME",
+        (string?)m["bannerImage"]);
 
     /// <summary>A sinopse vem com HTML simples: &lt;br&gt; vira quebra de linha e o resto das tags sai.</summary>
     private static string? CleanDescription(string? html)

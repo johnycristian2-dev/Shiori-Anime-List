@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!--
   Navegação do app (Shell):
+  - "start": abertura animada (lê a sessão e decide Login ou Início);
   - "login": tela de entrada, fora das abas;
   - TabBar: as 5 abas de baixo;
   - "detail" e "web" são registradas em AppShell.xaml.cs e abrem por cima das abas.
@@ -20,6 +21,8 @@
     Shell.TabBarTitleColor="{StaticResource Pink}"
     Shell.TabBarUnselectedColor="{StaticResource Muted}">
 
+    <!-- Abertura animada (primeira tela) e Login: fora das abas -->
+    <ShellContent Route="start" ContentTemplate="{DataTemplate views:StartPage}" />
     <ShellContent Route="login" ContentTemplate="{DataTemplate views:LoginPage}" />
 
     <TabBar Route="main">
