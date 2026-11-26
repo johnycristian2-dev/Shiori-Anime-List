@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
              xmlns:vm="clr-namespace:ShioriApp.ViewModels"
              xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
              x:Class="ShioriApp.Views.RoulettePage"
@@ -9,7 +10,7 @@
              BackgroundColor="{StaticResource Bg}">
     <ScrollView>
         <VerticalStackLayout Padding="24,24" Spacing="18" MaximumWidthRequest="460">
-            <Label Text="🎲" FontSize="48" HorizontalOptions="Center" x:Name="Dice" />
+            <Label Text="{x:Static app:Icons.Dices}" Style="{StaticResource Icon}" FontSize="64" HorizontalOptions="Center" x:Name="Dice" />
             <Label Text="Não sabe o que ver?" Style="{StaticResource Display}" HorizontalOptions="Center" />
             <Label Text="{Binding PlanningCount, StringFormat='A roleta sorteia um dos {0} títulos da sua lista Quero ver.'}"
                    Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />

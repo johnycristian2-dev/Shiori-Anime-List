@@ -36,3 +36,11 @@ public sealed class StatusColorConverter : IValueConverter
         value is ListStatus s ? Color.FromArgb(ListStatusInfo.Color(s)) : Color.FromArgb("#a59fca");
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
+
+/// <summary>Nome de ícone Lucide ("calendar-days") → caractere da fonte de ícones.</summary>
+public sealed class IconNameConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string name && Icons.ByName.TryGetValue(name, out var glyph) ? glyph : Icons.ChevronRight;
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}

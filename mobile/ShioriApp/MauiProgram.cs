@@ -26,6 +26,8 @@ public static class MauiProgram
                 fonts.AddFont("MPLUSRounded1c-Regular.ttf", "Body");
                 fonts.AddFont("MPLUSRounded1c-Bold.ttf", "BodyBold");
                 fonts.AddFont("DelaGothicOne-Regular.ttf", "Display");
+                // Ícones Lucide (os mesmos do site) — licença ISC em ICONES-LICENCA-ISC.txt
+                fonts.AddFont("Lucide.ttf", "Icons");
             });
 
         // Serviços (Shiori.Core)

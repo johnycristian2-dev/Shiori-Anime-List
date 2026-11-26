@@ -5,6 +5,7 @@
 -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
              xmlns:ani="clr-namespace:Shiori.Core.AniList;assembly=Shiori.Core"
              xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
              x:Class="ShioriApp.Views.Controls.MediaCard"
@@ -16,7 +17,7 @@
                 <Image Source="{Binding Cover}" Aspect="AspectFill" />
                 <Border Style="{StaticResource Sticker}" Padding="6,1" HorizontalOptions="End" VerticalOptions="Start" Margin="6"
                         IsVisible="{Binding AverageScore, Converter={StaticResource HasValue}}">
-                    <Label Text="{Binding AverageScore, StringFormat='★ {0}'}" FontSize="11" FontFamily="BodyBold" TextColor="#1a1240" />
+                    <Label FontSize="11" FontFamily="BodyBold" TextColor="#1a1240"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Star}" FontFamily="Icons" /><Span Text="{Binding AverageScore, StringFormat=' {0}'}" /></FormattedString></Label.FormattedText></Label>
                 </Border>
             </Grid>
         </controls:MangaFrame>

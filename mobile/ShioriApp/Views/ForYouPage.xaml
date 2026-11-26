@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
              xmlns:vm="clr-namespace:ShioriApp.ViewModels"
              xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
              x:Class="ShioriApp.Views.ForYouPage"
@@ -35,8 +36,8 @@
                             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
                                 <Label Text="{Binding Media.DisplayTitle}" TextColor="{StaticResource Ink}" FontAttributes="Bold" MaxLines="2" LineBreakMode="TailTruncation" />
                                 <Label Text="{Binding Because}" FontSize="12" TextColor="{StaticResource Cyan}" MaxLines="2" LineBreakMode="TailTruncation" />
-                                <Label Text="{Binding Media.AverageScore, StringFormat='★ {0}%'}" FontSize="12" TextColor="{StaticResource Yellow}"
-                                       IsVisible="{Binding Media.AverageScore, Converter={StaticResource HasValue}}" />
+                                <Label FontSize="12" TextColor="{StaticResource Yellow}"
+                                       IsVisible="{Binding Media.AverageScore, Converter={StaticResource HasValue}}"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Star}" FontFamily="Icons" /><Span Text="{Binding Media.AverageScore, StringFormat=' {0}%'}" /></FormattedString></Label.FormattedText></Label>
                             </VerticalStackLayout>
                             <Button Grid.Column="2" Text="+" Style="{StaticResource Square}" VerticalOptions="Center"
                                     Command="{Binding AddCommand, Source={x:Reference Page}, x:DataType=vm:ForYouViewModel}" CommandParameter="{Binding .}" />

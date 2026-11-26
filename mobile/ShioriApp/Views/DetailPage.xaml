@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
              xmlns:vm="clr-namespace:ShioriApp.ViewModels"
              xmlns:ani="clr-namespace:Shiori.Core.AniList;assembly=Shiori.Core"
              xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
@@ -33,8 +34,8 @@
                             <Label Text="{Binding Summary.DisplayTitle}" Style="{StaticResource Display}" FontSize="20" />
                             <Label Text="{Binding Summary.TitleNative}" Style="{StaticResource Muted}" />
                             <Label Text="{Binding Subtitle}" Style="{StaticResource Muted}" FontSize="12" />
-                            <Label Text="{Binding Summary.AverageScore, StringFormat='★ {0}%'}" TextColor="{StaticResource Yellow}" FontAttributes="Bold"
-                                   IsVisible="{Binding Summary.AverageScore, Converter={StaticResource HasValue}}" />
+                            <Label TextColor="{StaticResource Yellow}" FontAttributes="Bold"
+                                   IsVisible="{Binding Summary.AverageScore, Converter={StaticResource HasValue}}"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Star}" FontFamily="Icons" /><Span Text="{Binding Summary.AverageScore, StringFormat=' {0}%'}" /></FormattedString></Label.FormattedText></Label>
                         </VerticalStackLayout>
                     </Grid>
                 </Grid>
@@ -43,7 +44,7 @@
 
                 <!-- Próximo episódio -->
                 <Border Style="{StaticResource Chip}" BackgroundColor="{StaticResource Panel}" Margin="16,0" HorizontalOptions="Start" IsVisible="{Binding HasNextEpisode}">
-                    <Label Text="{Binding NextEpisodeText, StringFormat='⏰ {0}'}" TextColor="{StaticResource Cyan}" FontSize="13" />
+                    <Label TextColor="{StaticResource Cyan}" FontSize="13"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Clock}" FontFamily="Icons" /><Span Text="{Binding NextEpisodeText, StringFormat='  {0}'}" /></FormattedString></Label.FormattedText></Label>
                 </Border>
 
                 <!-- Minha lista -->
@@ -84,7 +85,9 @@
                                 <Button Grid.Column="2" Text="+" Style="{StaticResource Square}" Command="{Binding ScoreUpCommand}" />
                             </Grid>
                             <HorizontalStackLayout Spacing="8">
-                                <Button Text="{Binding FavoriteText}" Style="{StaticResource Ghost}" Command="{Binding ToggleFavoriteCommand}" />
+                                <Button Text="{Binding FavoriteText}" Style="{StaticResource Ghost}" Command="{Binding ToggleFavoriteCommand}" ContentLayout="Left,8">
+                                    <Button.ImageSource><FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Heart}" Color="{StaticResource Pink}" Size="18" /></Button.ImageSource>
+                                </Button>
                                 <Button Text="Remover" Style="{StaticResource Ghost}" TextColor="{StaticResource Danger}" Command="{Binding RemoveCommand}" />
                             </HorizontalStackLayout>
                         </VerticalStackLayout>
@@ -114,7 +117,7 @@
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Command="{Binding OpenStudioCommand, Source={x:Reference Page}, x:DataType=vm:DetailViewModel}" CommandParameter="{Binding .}" />
                                     </Border.GestureRecognizers>
-                                    <Label Text="{Binding Name, StringFormat='🎬 {0}'}" FontSize="12" TextColor="{StaticResource Pink}" />
+                                    <Label FontSize="12" TextColor="{StaticResource Pink}"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Clapperboard}" FontFamily="Icons" /><Span Text="{Binding Name, StringFormat='  {0}'}" /></FormattedString></Label.FormattedText></Label>
                                 </Border>
                             </DataTemplate>
                         </BindableLayout.ItemTemplate>

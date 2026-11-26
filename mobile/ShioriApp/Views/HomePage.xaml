@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
              xmlns:vm="clr-namespace:ShioriApp.ViewModels"
              xmlns:ani="clr-namespace:Shiori.Core.AniList;assembly=Shiori.Core"
              xmlns:list="clr-namespace:Shiori.Core.List;assembly=Shiori.Core"
@@ -63,8 +64,8 @@
                             <VerticalStackLayout VerticalOptions="End" Padding="16,0,16,14" Spacing="6">
                                 <Label Text="{Binding Hero.DisplayTitle}" Style="{StaticResource Display}" FontSize="22" MaxLines="2" LineBreakMode="TailTruncation" />
                                 <HorizontalStackLayout Spacing="10">
-                                    <Label Text="{Binding Hero.AverageScore, StringFormat='★ {0}%'}" TextColor="{StaticResource Yellow}" FontFamily="BodyBold"
-                                           IsVisible="{Binding Hero.AverageScore, Converter={StaticResource HasValue}}" />
+                                    <Label TextColor="{StaticResource Yellow}" FontFamily="BodyBold"
+                                           IsVisible="{Binding Hero.AverageScore, Converter={StaticResource HasValue}}"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Star}" FontFamily="Icons" /><Span Text="{Binding Hero.AverageScore, StringFormat=' {0}%'}" /></FormattedString></Label.FormattedText></Label>
                                     <Label Text="{Binding HeroGenres}" Style="{StaticResource Muted}" />
                                 </HorizontalStackLayout>
                                 <HorizontalStackLayout Spacing="12" Margin="0,4,0,0">
@@ -80,27 +81,27 @@
                     <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="14" Padding="16,0,22,6">
                         <controls:MangaFrame Style="{StaticResource Tile}">
                             <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="calendar" /></controls:MangaFrame.GestureRecognizers>
-                            <VerticalStackLayout Spacing="4"><Label Text="📅" FontSize="24" /><Label Text="Calendário" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                            <VerticalStackLayout Spacing="4"><Label Text="{x:Static app:Icons.Calendar}" Style="{StaticResource Icon}" FontSize="26" /><Label Text="Calendário" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
                         </controls:MangaFrame>
                         <controls:MangaFrame Grid.Column="1" Style="{StaticResource Tile}" Accent="{StaticResource Cyan}">
                             <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="foryou" /></controls:MangaFrame.GestureRecognizers>
-                            <VerticalStackLayout Spacing="4"><Label Text="✨" FontSize="24" /><Label Text="Pra você" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                            <VerticalStackLayout Spacing="4"><Label Text="{x:Static app:Icons.Sparkles}" Style="{StaticResource Icon}" FontSize="26" TextColor="{StaticResource Cyan}" /><Label Text="Pra você" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
                         </controls:MangaFrame>
                         <controls:MangaFrame Grid.Column="2" Style="{StaticResource Tile}" Accent="{StaticResource Yellow}">
                             <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="swipe" /></controls:MangaFrame.GestureRecognizers>
-                            <VerticalStackLayout Spacing="4"><Label Text="💫" FontSize="24" /><Label Text="Swipe" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                            <VerticalStackLayout Spacing="4"><Label Text="{x:Static app:Icons.Layers}" Style="{StaticResource Icon}" FontSize="26" TextColor="{StaticResource Yellow}" /><Label Text="Swipe" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
                         </controls:MangaFrame>
                         <controls:MangaFrame Grid.Row="1" Style="{StaticResource Tile}" Accent="{StaticResource Cyan}">
                             <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="explore" /></controls:MangaFrame.GestureRecognizers>
-                            <VerticalStackLayout Spacing="4"><Label Text="🧭" FontSize="24" /><Label Text="Explorar" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                            <VerticalStackLayout Spacing="4"><Label Text="{x:Static app:Icons.Compass}" Style="{StaticResource Icon}" FontSize="26" TextColor="{StaticResource Cyan}" /><Label Text="Explorar" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
                         </controls:MangaFrame>
                         <controls:MangaFrame Grid.Row="1" Grid.Column="1" Style="{StaticResource Tile}" Accent="{StaticResource Yellow}">
                             <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="roulette" /></controls:MangaFrame.GestureRecognizers>
-                            <VerticalStackLayout Spacing="4"><Label Text="🎲" FontSize="24" /><Label Text="Roleta" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                            <VerticalStackLayout Spacing="4"><Label Text="{x:Static app:Icons.Dices}" Style="{StaticResource Icon}" FontSize="26" TextColor="{StaticResource Yellow}" /><Label Text="Roleta" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
                         </controls:MangaFrame>
                         <controls:MangaFrame Grid.Row="1" Grid.Column="2" Style="{StaticResource Tile}">
                             <controls:MangaFrame.GestureRecognizers><TapGestureRecognizer Command="{Binding OpenNativeCommand}" CommandParameter="//more" /></controls:MangaFrame.GestureRecognizers>
-                            <VerticalStackLayout Spacing="4"><Label Text="🎮" FontSize="24" /><Label Text="Jogos e +" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
+                            <VerticalStackLayout Spacing="4"><Label Text="{x:Static app:Icons.Gamepad}" Style="{StaticResource Icon}" FontSize="26" /><Label Text="Jogos e +" Style="{StaticResource Strong}" FontSize="13" /></VerticalStackLayout>
                         </controls:MangaFrame>
                     </Grid>
 

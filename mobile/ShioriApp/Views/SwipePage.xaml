@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
              xmlns:vm="clr-namespace:ShioriApp.ViewModels"
              xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
              x:Class="ShioriApp.Views.SwipePage"
@@ -36,8 +37,8 @@
                     <VerticalStackLayout Grid.Row="1" Padding="18" Spacing="4">
                         <Label Text="{Binding Card.DisplayTitle}" Style="{StaticResource Display}" FontSize="22" />
                         <Label Text="{Binding Card.Year}" Style="{StaticResource Muted}" />
-                        <Label Text="{Binding Card.AverageScore, StringFormat='★ {0}%'}" TextColor="{StaticResource Yellow}" FontAttributes="Bold"
-                               IsVisible="{Binding Card.AverageScore, Converter={StaticResource HasValue}}" />
+                        <Label TextColor="{StaticResource Yellow}" FontAttributes="Bold"
+                               IsVisible="{Binding Card.AverageScore, Converter={StaticResource HasValue}}"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Star}" FontFamily="Icons" /><Span Text="{Binding Card.AverageScore, StringFormat=' {0}%'}" /></FormattedString></Label.FormattedText></Label>
                         <Label Text="Toque para ver detalhes" FontSize="11" TextColor="{StaticResource Muted}" />
                     </VerticalStackLayout>
                     <!-- Selos que aparecem ao arrastar -->
@@ -60,11 +61,11 @@
 
         <!-- Botões -->
         <HorizontalStackLayout Grid.Row="3" HorizontalOptions="Center" Spacing="18" IsVisible="{Binding HasCard}">
-            <Button Text="✕" Command="{Binding SkipCommand}" WidthRequest="64" HeightRequest="64" CornerRadius="32" FontSize="24"
+            <Button Text="{x:Static app:Icons.X}" FontFamily="Icons" Command="{Binding SkipCommand}" WidthRequest="64" HeightRequest="64" CornerRadius="32" FontSize="24"
                     BackgroundColor="{StaticResource Panel}" TextColor="{StaticResource Danger}" BorderColor="{StaticResource Danger}" BorderWidth="2" />
             <Button Text="Já vi" Command="{Binding SeenCommand}" HeightRequest="52" CornerRadius="26" Padding="18,0" VerticalOptions="Center"
                     BackgroundColor="{StaticResource Panel}" TextColor="{StaticResource Yellow}" BorderColor="{StaticResource Yellow}" BorderWidth="2" />
-            <Button Text="✓" Command="{Binding WantCommand}" WidthRequest="64" HeightRequest="64" CornerRadius="32" FontSize="24"
+            <Button Text="{x:Static app:Icons.Check}" FontFamily="Icons" Command="{Binding WantCommand}" WidthRequest="64" HeightRequest="64" CornerRadius="32" FontSize="24"
                     BackgroundColor="{StaticResource StatusCompleted}" TextColor="{StaticResource OnPink}" />
         </HorizontalStackLayout>
     </Grid>

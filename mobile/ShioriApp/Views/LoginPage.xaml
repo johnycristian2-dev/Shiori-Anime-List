@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
              xmlns:vm="clr-namespace:ShioriApp.ViewModels"
              xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
              x:Class="ShioriApp.Views.LoginPage"
@@ -38,7 +39,7 @@
                             <Label Text="E-MAIL" Style="{StaticResource Caption}" />
                             <Border Style="{StaticResource Field}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                                    <Label Text="✉" FontSize="18" TextColor="{StaticResource Muted}" VerticalOptions="Center" />
+                                    <Label Text="{x:Static app:Icons.Mail}" Style="{StaticResource Icon}" FontSize="20" TextColor="{StaticResource Muted}" />
                                     <Entry Grid.Column="1" Text="{Binding Email}" Keyboard="Email" Placeholder="voce@exemplo.com" ReturnType="Next" AutomationId="Email" />
                                 </Grid>
                             </Border>
@@ -48,10 +49,10 @@
                             <Label Text="SENHA" Style="{StaticResource Caption}" />
                             <Border Style="{StaticResource Field}">
                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                                    <Label Text="🔒" FontSize="16" VerticalOptions="Center" />
+                                    <Label Text="{x:Static app:Icons.Lock}" Style="{StaticResource Icon}" FontSize="20" TextColor="{StaticResource Muted}" />
                                     <Entry Grid.Column="1" Text="{Binding Password}" IsPassword="{Binding HidePassword}" Placeholder="Sua senha" ReturnType="Go"
                                            ReturnCommand="{Binding SignInCommand}" AutomationId="Password" />
-                                    <Button Grid.Column="2" Text="{Binding EyeIcon}" Style="{StaticResource Ghost}" FontSize="18" Padding="4,0"
+                                    <Button Grid.Column="2" Text="{Binding EyeIcon}" Style="{StaticResource Ghost}" FontFamily="Icons" FontSize="20" TextColor="{StaticResource Muted}" Padding="4,0"
                                             Command="{Binding TogglePasswordCommand}" SemanticProperties.Description="Mostrar ou esconder a senha" />
                                 </Grid>
                             </Border>
@@ -64,8 +65,10 @@
                         </Border>
 
                         <Grid Margin="0,6,0,0">
-                            <Button Text="Entrar  ▸" Command="{Binding SignInCommand}" FontSize="17" Padding="18,14"
-                                    IsVisible="{Binding IsLoading, Converter={StaticResource Not}}" />
+                            <Button Text="Entrar" Command="{Binding SignInCommand}" FontSize="17" Padding="18,14" ContentLayout="Right,10"
+                                    IsVisible="{Binding IsLoading, Converter={StaticResource Not}}">
+                                <Button.ImageSource><FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowRight}" Color="#1a1240" Size="20" /></Button.ImageSource>
+                            </Button>
                             <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HeightRequest="40" />
                         </Grid>
 

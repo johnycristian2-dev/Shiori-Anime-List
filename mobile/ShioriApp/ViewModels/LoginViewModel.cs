@@ -23,7 +23,7 @@ public partial class LoginViewModel(AuthService auth) : BaseViewModel
     public partial bool ShowPassword { get; set; }
 
     public bool HidePassword => !ShowPassword;
-    public string EyeIcon => ShowPassword ? "🙈" : "👁";
+    public string EyeIcon => ShowPassword ? Icons.EyeOff : Icons.Eye; // ícones Lucide
 
     [RelayCommand]
     private void TogglePassword() => ShowPassword = !ShowPassword;

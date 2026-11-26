@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
              xmlns:vm="clr-namespace:ShioriApp.ViewModels"
              xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
              x:Class="ShioriApp.Views.CalendarPage"
@@ -49,7 +50,7 @@
                                     <Label Text="{Binding Item.Media.DisplayTitle}" TextColor="{StaticResource Ink}" FontAttributes="Bold" MaxLines="2" LineBreakMode="TailTruncation" />
                                     <HorizontalStackLayout Spacing="8">
                                         <Label Text="{Binding EpisodeText}" Style="{StaticResource Muted}" FontSize="12" />
-                                        <Label Text="● na sua lista" TextColor="{StaticResource Cyan}" FontSize="12" IsVisible="{Binding Mine}" />
+                                        <Label TextColor="{StaticResource Cyan}" FontSize="12" IsVisible="{Binding Mine}"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.CircleCheck}" FontFamily="Icons" /><Span Text="  na sua lista" /></FormattedString></Label.FormattedText></Label>
                                     </HorizontalStackLayout>
                                 </VerticalStackLayout>
                             </Grid>

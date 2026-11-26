@@ -52,7 +52,7 @@ public partial class DetailViewModel(AniListClient anilist, ListService list) : 
 
     public string ProgressText => Entry is null ? "" : $"{(Entry.IsManga ? "Capítulo" : "Episódio")} {Entry.ProgressText}";
     public string ScoreText => Entry is null ? "" : Entry.Score == 0 ? "Sem nota" : $"Nota {Entry.Score}/10";
-    public string FavoriteText => Entry?.Favorite == true ? "♥ Favorito" : "♡ Favoritar";
+    public string FavoriteText => Entry?.Favorite == true ? "Favorito" : "Favoritar";
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {

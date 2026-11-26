@@ -14,6 +14,7 @@
     <conv:StatusColorConverter x:Key="StatusColor" />
     <conv:NotNullConverter x:Key="HasValue" />
     <conv:HexToColorConverter x:Key="HexColor" />
+    <conv:IconNameConverter x:Key="IconName" />
 
     <!-- Sombras duras (sem desfoque), como as do site -->
     <Shadow x:Key="HardShadow" Brush="#000000" Offset="4,4" Radius="0" Opacity="1" />
@@ -51,6 +52,15 @@
         <Setter Property="Opacity" Value="0.16" />
         <Setter Property="FontSize" Value="38" />
         <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <!-- Ícone Lucide (os mesmos do site): Text="{x:Static app:Icons.Calendar}" -->
+    <Style x:Key="Icon" TargetType="Label">
+        <Setter Property="FontFamily" Value="Icons" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="TextColor" Value="{StaticResource Pink}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Start" />
     </Style>
 
     <!-- Texto pequeno em caixa alta (rótulos) -->

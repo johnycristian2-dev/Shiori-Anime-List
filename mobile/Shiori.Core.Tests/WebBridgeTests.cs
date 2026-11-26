@@ -69,6 +69,8 @@ public class WebBridgeTests
             Assert.False(string.IsNullOrWhiteSpace(s.Title));
             Assert.False(string.IsNullOrWhiteSpace(s.Description));
             Assert.False(string.IsNullOrWhiteSpace(s.Group));
+            // ícone = nome de um ícone Lucide (ex.: "calendar-days"), nunca emoji
+            Assert.Matches("^[a-z0-9]+(-[a-z0-9]+)*$", s.Icon);
         });
     }
     [Fact]
