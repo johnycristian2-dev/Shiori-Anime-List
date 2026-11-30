@@ -1,6 +1,6 @@
 // Gera public/sitemap.xml: páginas principais + os ~600 animes do catálogo dos jogos.
 import { readFileSync, writeFileSync } from 'node:fs';
-const SITE = process.env.SITE_URL || 'https://shiori-anime-list.vercel.app';
+const SITE = process.env.SITE_URL || 'https://shiori.com.br';
 const pages = ['/', '/explorar', '/calendario', '/jogos', '/liga', '/temas', '/apoiar', '/termos', '/roadmap'];
 const pool = JSON.parse(readFileSync(new URL('../public/games/anime-pool.json', import.meta.url), 'utf8')).items;
 const today = new Date().toISOString().slice(0, 10);

@@ -37,8 +37,8 @@ O envio padrão do Supabase só manda e-mail para os membros da sua organizaçã
 **Authentication → Rate Limits**: *emails per hour*, pelo menos `30`.
 
 **Authentication → URL Configuration**:
-- Site URL: `https://shiori-anime-list.vercel.app`
-- Redirect URLs: `https://shiori-anime-list.vercel.app/**`
+- Site URL: `https://shiori.com.br`
+- Redirect URLs: `https://shiori.com.br/**`
 
 **Authentication → Emails → Templates**: em cada modelo, cole o HTML do arquivo e use o assunto abaixo.
 

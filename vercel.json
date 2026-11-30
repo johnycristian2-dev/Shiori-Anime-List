@@ -56,5 +56,18 @@
       "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "shiori-anime-list.vercel.app"
+        }
+      ],
+      "destination": "https://shiori.com.br/:path*",
+      "permanent": true
+    }
   ]
 }

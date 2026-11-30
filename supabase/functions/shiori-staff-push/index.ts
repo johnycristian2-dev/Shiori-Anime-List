@@ -4,7 +4,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
-const SITE = 'https://shiori-anime-list.vercel.app';
+const SITE = 'https://shiori.com.br';
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false },
 });
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
     for (const r of [...(admins ?? []), ...(owners ?? [])]) staff.add(r.user_id);
   }
 
-  webpush.setVapidDetails('mailto:shiori@shiori-anime-list.vercel.app', get('vapid_public'), get('vapid_private'));
+  webpush.setVapidDetails('mailto:contato@shiori.com.br', get('vapid_public'), get('vapid_private'));
   const payload = JSON.stringify({
     title: `🛡️ ${b.title}`.slice(0, 80),
     body: String(b.body ?? '').slice(0, 180),

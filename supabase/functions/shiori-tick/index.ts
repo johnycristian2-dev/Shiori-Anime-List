@@ -5,7 +5,7 @@ import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 
-const SITE = 'https://shiori-anime-list.vercel.app';
+const SITE = 'https://shiori.com.br';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
   auth: { persistSession: false },
@@ -106,7 +106,7 @@ async function sendPushes(since: Date, until: Date) {
   if (!aired.length) return 0;
 
   const keys = await vapidKeys();
-  webpush.setVapidDetails('mailto:shiori@shiori-anime-list.vercel.app', keys.publicKey, keys.privateKey);
+  webpush.setVapidDetails('mailto:contato@shiori.com.br', keys.publicKey, keys.privateKey);
 
   let sent = 0;
   for (const a of aired) {

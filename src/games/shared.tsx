@@ -159,7 +159,7 @@ export function ShareButton({ text }: { text: string }) {
   );
 }
 
-export const SITE = 'shiori-anime-list.vercel.app';
+export const SITE = 'shiori.com.br';
 
 /** Os jogos valendo ranking precisam de conta (o servidor confere cada jogada). */
 export function useNeedsLogin() {

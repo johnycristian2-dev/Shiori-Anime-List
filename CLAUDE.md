@@ -1,7 +1,7 @@
 # Shiori 栞 — guia pro Claude Code
 
 Site de lista de animes/mangás com social, watch party, jogos e calendário.
-Produção: https://shiori-anime-list.vercel.app (deploy automático da Vercel a cada push na `main`).
+Produção: https://shiori.com.br (domínio no Registro.br, apontado pra Vercel; www redireciona pro principal e o endereço antigo shiori-anime-list.vercel.app redireciona pro novo). Deploy automático da Vercel a cada push na `main`.
 
 ## Como falar comigo (dono do projeto)
 - Responda em **português do Brasil**, direto e curto. Explique o que mudou, não o passo a passo.
@@ -49,7 +49,7 @@ CI: `.github/workflows/ci.yml` roda tipos, testes, build, traduções e extensã
 - Edge Functions: `shiori-pay`/`shiori-pay-refund`/`shiori-admin` exigem JWT; `shiori-pay-webhook`, `game-cover`, `shiori-tick`, `shiori-staff-push`, `shiori-backup` não (fazem a própria checagem).
 
 ## Pendências que dependem do dono
-- Domínio próprio; token do Mercado Pago; tag de afiliado da Amazon; chaves do Turnstile (Site Key na Moderação → Site, depois o segredo no Supabase).
+- Token do Mercado Pago; tag de afiliado da Amazon; chaves do Turnstile (Site Key na Moderação → Site, depois o segredo no Supabase).
 - Vercel → Firewall → Bot Management → bloquear robôs de IA.
 - Publicar a extensão na Chrome Web Store (pacote gerado por `npm run build:ext`).
 
