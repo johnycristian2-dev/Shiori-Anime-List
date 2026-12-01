@@ -34,7 +34,7 @@
                     <DataTemplate x:DataType="vm:AiringRow">
                         <Border Style="{StaticResource Card}" Padding="8" Margin="0,0,0,8">
                             <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenCommand, Source={x:Reference Page}, x:DataType=vm:CalendarViewModel}" CommandParameter="{Binding .}" />
+                                <TapGestureRecognizer Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:CalendarViewModel}}, x:DataType=vm:CalendarViewModel}" CommandParameter="{Binding .}" />
                             </Border.GestureRecognizers>
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding Mine}" Value="True">

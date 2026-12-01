@@ -53,7 +53,7 @@
                 <DataTemplate x:DataType="ani:MediaSummary">
                     <controls:MediaCard>
                         <controls:MediaCard.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:SearchViewModel}" CommandParameter="{Binding Id}" />
+                            <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={RelativeSource AncestorType={x:Type vm:SearchViewModel}}, x:DataType=vm:SearchViewModel}" CommandParameter="{Binding Id}" />
                         </controls:MediaCard.GestureRecognizers>
                     </controls:MediaCard>
                 </DataTemplate>

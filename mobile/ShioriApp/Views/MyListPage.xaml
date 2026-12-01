@@ -42,7 +42,7 @@
                     <DataTemplate x:DataType="vm:StatusTab">
                         <Button Text="{Binding Text}" CornerRadius="999" Padding="14,6" FontSize="13"
                                 BackgroundColor="{StaticResource Panel}" TextColor="{Binding Color}" BorderColor="{Binding Color}" BorderWidth="1"
-                                Command="{Binding SelectStatusCommand, Source={x:Reference Page}, x:DataType=vm:MyListViewModel}" CommandParameter="{Binding Status}">
+                                Command="{Binding SelectStatusCommand, Source={RelativeSource AncestorType={x:Type vm:MyListViewModel}}, x:DataType=vm:MyListViewModel}" CommandParameter="{Binding Status}">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding Selected}" Value="True">
                                     <Setter Property="BackgroundColor" Value="{Binding Color}" />
@@ -69,7 +69,7 @@
                     <DataTemplate x:DataType="list:ListEntryView">
                         <Border Style="{StaticResource Card}" Padding="8">
                             <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenCommand, Source={x:Reference Page}, x:DataType=vm:MyListViewModel}" CommandParameter="{Binding .}" />
+                                <TapGestureRecognizer Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:MyListViewModel}}, x:DataType=vm:MyListViewModel}" CommandParameter="{Binding .}" />
                             </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
                                 <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" HeightRequest="80">
@@ -91,7 +91,7 @@
                                     </HorizontalStackLayout>
                                 </VerticalStackLayout>
                                 <Button Grid.Column="2" Text="+1" Style="{StaticResource Square}" VerticalOptions="Center"
-                                        Command="{Binding IncrementCommand, Source={x:Reference Page}, x:DataType=vm:MyListViewModel}" CommandParameter="{Binding .}" />
+                                        Command="{Binding IncrementCommand, Source={RelativeSource AncestorType={x:Type vm:MyListViewModel}}, x:DataType=vm:MyListViewModel}" CommandParameter="{Binding .}" />
                             </Grid>
                         </Border>
                     </DataTemplate>

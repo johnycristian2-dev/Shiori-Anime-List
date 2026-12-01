@@ -52,14 +52,14 @@
                         <Grid HeightRequest="150">
                             <Border StrokeThickness="0" StrokeShape="RoundRectangle 10" BackgroundColor="{StaticResource Panel}">
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenCharacterCommand, Source={x:Reference Page}, x:DataType=vm:StaffViewModel}" CommandParameter="{Binding .}" />
+                                    <TapGestureRecognizer Command="{Binding OpenCharacterCommand, Source={RelativeSource AncestorType={x:Type vm:StaffViewModel}}, x:DataType=vm:StaffViewModel}" CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
                                 <Image Source="{Binding Character.Image}" Aspect="AspectFill" />
                             </Border>
                             <Border StrokeThickness="2" Stroke="{StaticResource Bg}" StrokeShape="RoundRectangle 6" WidthRequest="40" HeightRequest="56"
                                     HorizontalOptions="End" VerticalOptions="End" Margin="4">
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:StaffViewModel}" CommandParameter="{Binding .}" />
+                                    <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={RelativeSource AncestorType={x:Type vm:StaffViewModel}}, x:DataType=vm:StaffViewModel}" CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
                                 <Image Source="{Binding Media.Cover}" Aspect="AspectFill" />
                             </Border>

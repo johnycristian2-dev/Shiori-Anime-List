@@ -27,7 +27,7 @@
                 <DataTemplate x:DataType="vm:SuggestionRow">
                     <Border Style="{StaticResource Card}" Padding="8">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding OpenCommand, Source={x:Reference Page}, x:DataType=vm:ForYouViewModel}" CommandParameter="{Binding .}" />
+                            <TapGestureRecognizer Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:ForYouViewModel}}, x:DataType=vm:ForYouViewModel}" CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="12">
                             <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" HeightRequest="92">
@@ -40,7 +40,7 @@
                                        IsVisible="{Binding Media.AverageScore, Converter={StaticResource HasValue}}"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Star}" FontFamily="Icons" /><Span Text="{Binding Media.AverageScore, StringFormat=' {0}%'}" /></FormattedString></Label.FormattedText></Label>
                             </VerticalStackLayout>
                             <Button Grid.Column="2" Text="+" Style="{StaticResource Square}" VerticalOptions="Center"
-                                    Command="{Binding AddCommand, Source={x:Reference Page}, x:DataType=vm:ForYouViewModel}" CommandParameter="{Binding .}" />
+                                    Command="{Binding AddCommand, Source={RelativeSource AncestorType={x:Type vm:ForYouViewModel}}, x:DataType=vm:ForYouViewModel}" CommandParameter="{Binding .}" />
                         </Grid>
                     </Border>
                 </DataTemplate>

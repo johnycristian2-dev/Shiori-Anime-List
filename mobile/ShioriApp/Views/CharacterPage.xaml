@@ -50,7 +50,7 @@
                     <Border Style="{StaticResource Card}" Padding="8">
                         <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
                             <Grid.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:CharacterViewModel}" CommandParameter="{Binding .}" />
+                                <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, x:DataType=vm:CharacterViewModel}" CommandParameter="{Binding .}" />
                             </Grid.GestureRecognizers>
                             <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" HeightRequest="80">
                                 <Image Source="{Binding Media.Cover}" Aspect="AspectFill" />
@@ -63,7 +63,7 @@
                             <VerticalStackLayout Grid.Column="2" WidthRequest="70" Spacing="2" VerticalOptions="Center"
                                                  IsVisible="{Binding VoiceActor, Converter={StaticResource HasValue}}">
                                 <VerticalStackLayout.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding OpenVoiceActorCommand, Source={x:Reference Page}, x:DataType=vm:CharacterViewModel}" CommandParameter="{Binding .}" />
+                                    <TapGestureRecognizer Command="{Binding OpenVoiceActorCommand, Source={RelativeSource AncestorType={x:Type vm:CharacterViewModel}}, x:DataType=vm:CharacterViewModel}" CommandParameter="{Binding .}" />
                                 </VerticalStackLayout.GestureRecognizers>
                                 <Border StrokeThickness="0" StrokeShape="RoundRectangle 22" WidthRequest="44" HeightRequest="44" HorizontalOptions="Center">
                                     <Image Source="{Binding VoiceActor.Image}" Aspect="AspectFill" />

@@ -16,7 +16,7 @@
         <DataTemplate x:Key="CoverItem" x:DataType="list:ListEntryView">
             <VerticalStackLayout WidthRequest="100" Spacing="4">
                 <VerticalStackLayout.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenCommand, Source={x:Reference Page}, x:DataType=vm:PublicProfileViewModel}" CommandParameter="{Binding .}" />
+                    <TapGestureRecognizer Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:PublicProfileViewModel}}, x:DataType=vm:PublicProfileViewModel}" CommandParameter="{Binding .}" />
                 </VerticalStackLayout.GestureRecognizers>
                 <Border StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="140" BackgroundColor="{StaticResource Panel}">
                     <Image Source="{Binding Cover}" Aspect="AspectFill" />

@@ -117,7 +117,7 @@
                                 <DataTemplate x:DataType="list:ListEntryView">
                                     <controls:MangaFrame WidthRequest="296" Inner="10" Accent="{StaticResource Cyan}" Depth="4">
                                         <controls:MangaFrame.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding MediaId}" />
+                                            <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding MediaId}" />
                                         </controls:MangaFrame.GestureRecognizers>
                                         <Grid ColumnDefinitions="62,*,Auto" ColumnSpacing="12">
                                             <Border StrokeThickness="2" Stroke="#000" StrokeShape="RoundRectangle 10" HeightRequest="90">
@@ -131,7 +131,7 @@
                                             </VerticalStackLayout>
                                             <Button Grid.Column="2" Text="+1" Style="{StaticResource Square}" VerticalOptions="Center"
                                                     BackgroundColor="{StaticResource Pink}" TextColor="{StaticResource OnPink}"
-                                                    Command="{Binding IncrementCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding .}" />
+                                                    Command="{Binding IncrementCommand, Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding .}" />
                                         </Grid>
                                     </controls:MangaFrame>
                                 </DataTemplate>
@@ -150,7 +150,7 @@
                             <DataTemplate x:DataType="ani:MediaSummary">
                                 <controls:MediaCard>
                                     <controls:MediaCard.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding Id}" />
+                                        <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding Id}" />
                                     </controls:MediaCard.GestureRecognizers>
                                 </controls:MediaCard>
                             </DataTemplate>
@@ -168,7 +168,7 @@
                             <DataTemplate x:DataType="ani:MediaSummary">
                                 <controls:MediaCard>
                                     <controls:MediaCard.GestureRecognizers>
-                                        <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={x:Reference Page}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding Id}" />
+                                        <TapGestureRecognizer Command="{Binding OpenMediaCommand, Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, x:DataType=vm:HomeViewModel}" CommandParameter="{Binding Id}" />
                                     </controls:MediaCard.GestureRecognizers>
                                 </controls:MediaCard>
                             </DataTemplate>
