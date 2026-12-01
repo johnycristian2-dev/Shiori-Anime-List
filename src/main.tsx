@@ -13,6 +13,11 @@ import { wireSocial } from "./sync/social";
 import { startAniListSync } from "./sync/anilistSync";
 import "./index.css";
 
+// Endereço antigo: quem tem o app salvo (cache offline) também vai pro domínio novo
+if (window.location.hostname === 'shiori-anime-list.vercel.app') {
+  const { pathname, search, hash } = window.location;
+  window.location.replace(`https://shiori.com.br${pathname}${search}${hash}`);
+}
 // Links antigos com # (ex.: /#/anime/123) viram endereços normais (/anime/123)
 if (window.location.hash.startsWith("#/")) {
   window.history.replaceState(null, "", window.location.hash.slice(1) || "/");
