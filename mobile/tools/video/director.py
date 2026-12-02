@@ -35,7 +35,7 @@ def wait(s):
 def nodes():
     """Lê os elementos da tela. O uiautomator falha às vezes durante animações: tenta de novo."""
     for _ in range(6):
-        sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1')
+        adb('shell', 'rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null 2>&1', check=False)
         xml = adb('exec-out', 'cat', '/sdcard/ui.xml', check=False)
         if '<hierarchy' in xml:
             break

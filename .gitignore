@@ -5,3 +5,6 @@ dist
 extension/dist
 *.tsbuildinfo
 extension/store/*.zip
+
+# Python
+__pycache__/
