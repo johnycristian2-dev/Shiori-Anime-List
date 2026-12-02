@@ -5,6 +5,7 @@
              xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
              x:Class="ShioriApp.Views.StartPage"
              Shell.NavBarIsVisible="False"
+             Shell.FlyoutBehavior="Disabled"
              Shell.TabBarIsVisible="False"
              BackgroundColor="{StaticResource Bg}">
     <Grid>

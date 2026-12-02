@@ -48,6 +48,9 @@ public class WebBridgeTests
     [Theory]
     [InlineData("https://shiori-anime-list.vercel.app/jogos", true)]
     [InlineData("https://shiori-anime-list.vercel.app", true)]
+    [InlineData("https://shiori.com.br/jogos", true)]
+    [InlineData("https://www.shiori.com.br/", true)]
+    [InlineData("https://shiori.com.br.evil.com/", false)]
     [InlineData("https://www.crunchyroll.com/watch/X", false)]
     [InlineData("https://shiori-anime-list.vercel.app.evil.com/", false)]
     [InlineData("about:blank", true)]
@@ -61,7 +64,7 @@ public class WebBridgeTests
     {
         string[] expected = ["/explorar", "/swipe", "/calendario", "/pra-voce", "/roleta", "/amigos", "/chat", "/party",
             "/maratona", "/retrospectiva", "/comparar", "/jogos", "/liga", "/temas", "/apoiar", "/feedback", "/sync",
-            "/roadmap", "/perfil/editar", "/moderacao", "/termos", "/privacidade"];
+            "/roadmap", "/perfil/editar", "/moderacao", "/termos", "/privacidade", "/colecoes"];
         var routes = SiteSections.All.Select(s => s.Route).ToArray();
         Assert.Equal(expected.Order(), routes.Order());
         Assert.All(SiteSections.All, s =>
@@ -80,6 +83,7 @@ public class WebBridgeTests
         Assert.Equal(new Dictionary<string, string?>
         {
             ["/explorar"] = "explore", ["/swipe"] = "swipe", ["/calendario"] = "calendar", ["/pra-voce"] = "foryou", ["/roleta"] = "roulette",
+            ["/colecoes"] = "colecoes",
         }, native);
     }
 

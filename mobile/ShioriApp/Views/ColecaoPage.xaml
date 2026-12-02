@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Uma coleção: dois RadioButtons alternam entre "Itens" e "Anotações".
+  Cada linha tem editar (modal) e excluir (com confirmação). O CheckBox do item marca "concluído" na hora.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
+             xmlns:vm="clr-namespace:ShioriApp.ViewModels"
+             xmlns:local="clr-namespace:Shiori.Core.Local;assembly=Shiori.Core"
+             xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
+             x:Class="ShioriApp.Views.ColecaoPage"
+             x:DataType="vm:ColecaoViewModel"
+             Title="{Binding Colecao.Nome}"
+             BackgroundColor="{StaticResource Bg}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Editar" Command="{Binding EditarColecaoCommand}">
+            <ToolbarItem.IconImageSource>
+                <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Pencil}" Color="{StaticResource Ink}" Size="20" />
+            </ToolbarItem.IconImageSource>
+        </ToolbarItem>
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Padding="16,12,16,16" RowSpacing="10">
+
+        <!-- Cabeçalho com a cor da coleção -->
+        <Border Style="{StaticResource Card}" Padding="14,12" Stroke="{Binding Colecao.Cor, Converter={StaticResource HexColor}}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{Binding Colecao.Cor, Converter={StaticResource HexColor}}" VerticalOptions="Center">
+                    <Label Text="{x:Static app:Icons.FolderOpen}" Style="{StaticResource Icon}" TextColor="{StaticResource OnPink}" HorizontalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding Colecao.Nome}" Style="{StaticResource SectionTitle}" />
+                    <Label Text="{Binding Colecao.Descricao}" Style="{StaticResource Muted}" FontSize="13"
+                           IsVisible="{Binding Colecao.Descricao, Converter={StaticResource HasValue}}" />
+                    <Label Text="{Binding Contagem}" FontSize="12" FontFamily="BodyBold" TextColor="{StaticResource Cyan}" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Abas com RadioButton (escolha exclusiva: um ou outro) -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10" RadioButtonGroup.GroupName="abaColecao">
+            <RadioButton Content="Itens" IsChecked="{Binding MostrandoItens}" TextColor="{StaticResource Ink}" FontFamily="BodyBold" />
+            <RadioButton Grid.Column="1" Content="Anotações" IsChecked="{Binding MostrandoNotas}" TextColor="{StaticResource Ink}" FontFamily="BodyBold" />
+        </Grid>
+
+        <!-- Busca em tempo real na aba atual -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="12,2">
+            <SearchBar Text="{Binding Filtro}" Placeholder="{Binding DicaBusca}" TextColor="{StaticResource Ink}"
+                       PlaceholderColor="{StaticResource Muted}" CancelButtonColor="{StaticResource Muted}" BackgroundColor="Transparent" />
+        </Border>
+
+        <Grid Grid.Row="3">
+            <controls:ErrorView VerticalOptions="Start" />
+
+            <!-- Itens -->
+            <CollectionView ItemsSource="{Binding Itens}" SelectionMode="None" IsVisible="{Binding MostrandoItens}">
+                <CollectionView.EmptyView>
+                    <Label Text="Nenhum item. Toque em &quot;Adicionar item&quot;." Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="0,30" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="local:ItemColecao">
+                        <Border Style="{StaticResource Card}" Padding="10">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding EditarItemCommand, Source={RelativeSource AncestorType={x:Type vm:ColecaoViewModel}}, x:DataType=vm:ColecaoViewModel}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="54,*,Auto" ColumnSpacing="12">
+                                <!-- Capa (ImageView). Toque abre o Detalhe do AniList, se tiver -->
+                                <Border StrokeThickness="0" StrokeShape="RoundRectangle 8" HeightRequest="76" BackgroundColor="{StaticResource Line}">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding AbrirDetalheCommand, Source={RelativeSource AncestorType={x:Type vm:ColecaoViewModel}}, x:DataType=vm:ColecaoViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Grid>
+                                        <Label Text="{x:Static app:Icons.Film}" Style="{StaticResource Icon}" TextColor="{StaticResource Muted}" HorizontalOptions="Center" />
+                                        <Image Source="{Binding Capa}" Aspect="AspectFill" />
+                                    </Grid>
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Titulo}" FontFamily="BodyBold" TextColor="{StaticResource Ink}" MaxLines="2" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Resumo}" Style="{StaticResource Muted}" FontSize="12" />
+                                    <HorizontalStackLayout Spacing="0" Margin="-8,0,0,0">
+                                        <CheckBox IsChecked="{Binding Concluido, Mode=OneWay}" Color="{StaticResource Pink}" CheckedChanged="AoMarcarConcluido" />
+                                        <Label Text="Concluído" FontSize="13" TextColor="{StaticResource Ink}" VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+                                <Button Grid.Column="2" Text="{x:Static app:Icons.Trash}" FontFamily="Icons" FontSize="18" Style="{StaticResource Ghost}" TextColor="{StaticResource Danger}" VerticalOptions="Center"
+                                        Command="{Binding ExcluirItemCommand, Source={RelativeSource AncestorType={x:Type vm:ColecaoViewModel}}, x:DataType=vm:ColecaoViewModel}" CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="Excluir item" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- Anotações -->
+            <CollectionView ItemsSource="{Binding Anotacoes}" SelectionMode="None" IsVisible="{Binding MostrandoNotas}">
+                <CollectionView.EmptyView>
+                    <Label Text="Nenhuma anotação. Que tal escrever o que achou do último episódio?" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" Margin="0,30" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="local:Anotacao">
+                        <Border Style="{StaticResource Card}" Padding="14,10">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding EditarNotaCommand, Source={RelativeSource AncestorType={x:Type vm:ColecaoViewModel}}, x:DataType=vm:ColecaoViewModel}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Spacing="4">
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Label Text="{x:Static app:Icons.EyeOff}" Style="{StaticResource Icon}" FontSize="15" TextColor="{StaticResource Yellow}" IsVisible="{Binding Spoiler}" VerticalOptions="Center" />
+                                        <Label Text="{Binding Titulo}" FontFamily="BodyBold" TextColor="{StaticResource Ink}" />
+                                    </HorizontalStackLayout>
+                                    <Label Text="{Binding TextoVisivel}" FontSize="13" TextColor="{StaticResource Ink}" MaxLines="4" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Rodape}" Style="{StaticResource Muted}" FontSize="11" />
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="{x:Static app:Icons.Trash}" FontFamily="Icons" FontSize="18" Style="{StaticResource Ghost}" TextColor="{StaticResource Danger}" VerticalOptions="Start"
+                                        Command="{Binding ExcluirNotaCommand, Source={RelativeSource AncestorType={x:Type vm:ColecaoViewModel}}, x:DataType=vm:ColecaoViewModel}" CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="Excluir anotação" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <Button Grid.Row="4" Text="{Binding TextoBotaoNovo, StringFormat='+  {0}'}" Command="{Binding NovoCommand}" />
+    </Grid>
+</ContentPage>

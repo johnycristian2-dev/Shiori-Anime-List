@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:app="clr-namespace:ShioriApp"
@@ -36,12 +36,12 @@
         </HorizontalStackLayout>
 
         <!-- Abas de status -->
-        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" HeightRequest="54">
             <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Tabs}" Spacing="8">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="vm:StatusTab">
                         <Button Text="{Binding Text}" CornerRadius="999" Padding="14,6" FontSize="13"
-                                BackgroundColor="{StaticResource Panel}" TextColor="{Binding Color}" BorderColor="{Binding Color}" BorderWidth="1"
+                                BackgroundColor="{StaticResource Panel}" TextColor="{Binding Color}" BorderColor="{Binding Color}" BorderWidth="1" MinimumHeightRequest="40" VerticalOptions="Center"
                                 Command="{Binding SelectStatusCommand, Source={RelativeSource AncestorType={x:Type vm:MyListViewModel}}, x:DataType=vm:MyListViewModel}" CommandParameter="{Binding Status}">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding Selected}" Value="True">

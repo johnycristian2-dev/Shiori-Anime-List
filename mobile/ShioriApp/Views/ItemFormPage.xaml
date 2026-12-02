@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Formulário de item da coleção (MODAL): Entry (título, progresso), RadioButton (Anime/Mangá),
+  Slider (nota), CheckBox (concluído) e Image (capa buscada no AniList).
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
+             xmlns:vm="clr-namespace:ShioriApp.ViewModels"
+             x:Class="ShioriApp.Views.ItemFormPage"
+             x:DataType="vm:ItemFormViewModel"
+             BackgroundColor="{StaticResource Bg}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,20,16,16" RowSpacing="12">
+
+        <Grid ColumnDefinitions="Auto,*">
+            <Button Text="{x:Static app:Icons.Close}" FontFamily="Icons" FontSize="22" Style="{StaticResource Ghost}" TextColor="{StaticResource Ink}"
+                    Command="{Binding CancelarCommand}" SemanticProperties.Description="Fechar sem salvar" />
+            <Label Grid.Column="1" Text="{Binding Titulo}" Style="{StaticResource SectionTitle}" VerticalOptions="Center" Margin="6,0,0,0" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="8">
+
+                <Label Text="Tipo" Style="{StaticResource Strong}" />
+                <Grid ColumnDefinitions="*,*" RadioButtonGroup.GroupName="tipoItem" RadioButtonGroup.SelectedValue="{Binding Tipo}">
+                    <RadioButton Content="Anime" Value="ANIME" TextColor="{StaticResource Ink}" FontFamily="BodyBold" />
+                    <RadioButton Grid.Column="1" Content="Mangá" Value="MANGA" TextColor="{StaticResource Ink}" FontFamily="BodyBold" />
+                </Grid>
+
+                <Label Text="Título *" Style="{StaticResource Strong}" Margin="0,6,0,0" />
+                <Border Style="{StaticResource Field}">
+                    <Entry Text="{Binding NomeTitulo}" Placeholder="Ex.: Frieren" MaxLength="80" />
+                </Border>
+
+                <!-- Capa (Image) -->
+                <Grid ColumnDefinitions="90,*" ColumnSpacing="12" Margin="0,6,0,0">
+                    <Border StrokeThickness="2" Stroke="{StaticResource Line}" StrokeShape="RoundRectangle 10" HeightRequest="126" BackgroundColor="{StaticResource Panel}">
+                        <Grid>
+                            <Label Text="{x:Static app:Icons.Film}" Style="{StaticResource Icon}" FontSize="28" TextColor="{StaticResource Muted}" HorizontalOptions="Center" />
+                            <Image Source="{Binding Capa}" Aspect="AspectFill" />
+                        </Grid>
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                        <Label Text="Capa (opcional)" Style="{StaticResource Strong}" />
+                        <Label Text="{Binding CapaInfo}" Style="{StaticResource Muted}" FontSize="12" IsVisible="{Binding CapaInfo, Converter={StaticResource HasValue}}" />
+                        <Button Text="Buscar capa no AniList" Style="{StaticResource Secondary}" FontSize="13" Padding="12,8" Command="{Binding BuscarCapaCommand}" />
+                        <Button Text="Tirar capa" Style="{StaticResource Ghost}" FontSize="13" HorizontalOptions="Start" Command="{Binding RemoverCapaCommand}" IsVisible="{Binding TemCapa}" />
+                        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HeightRequest="20" HorizontalOptions="Start" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Label Text="{Binding RotuloProgresso}" Style="{StaticResource Strong}" Margin="0,6,0,0" />
+                <Border Style="{StaticResource Field}">
+                    <Entry Text="{Binding ProgressoTexto}" Placeholder="0" Keyboard="Numeric" MaxLength="4" />
+                </Border>
+
+                <!-- Slider: nota de 0 a 10 -->
+                <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+                    <Label Text="Nota" Style="{StaticResource Strong}" />
+                    <Label Grid.Column="1" Text="{Binding NotaTexto}" FontFamily="BodyBold" TextColor="{StaticResource Yellow}" />
+                </Grid>
+                <Slider Minimum="0" Maximum="10" Value="{Binding Nota}" MinimumTrackColor="{StaticResource Pink}"
+                        MaximumTrackColor="{StaticResource Line}" ThumbColor="{StaticResource Pink}" />
+
+                <HorizontalStackLayout Spacing="4" Margin="-6,4,0,0">
+                    <CheckBox IsChecked="{Binding Concluido}" Color="{StaticResource Pink}" />
+                    <Label Text="Já terminei" TextColor="{StaticResource Ink}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Border IsVisible="{Binding TemErros}" Stroke="{StaticResource Danger}" StrokeThickness="2" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="#2a0f1e" Padding="12,10" Margin="0,8,0,0">
+                    <Label Text="{Binding Erros}" TextColor="{StaticResource Danger}" FontSize="13" />
+                </Border>
+                <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" FontSize="13" IsVisible="{Binding HasError}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,2*" ColumnSpacing="10">
+            <Button Text="Cancelar" Style="{StaticResource Secondary}" Command="{Binding CancelarCommand}" />
+            <Button Grid.Column="1" Text="Salvar" Command="{Binding SalvarCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

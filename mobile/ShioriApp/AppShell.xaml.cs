@@ -19,5 +19,8 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("roulette", typeof(RoulettePage));
         Routing.RegisterRoute("foryou", typeof(ForYouPage));
         Routing.RegisterRoute("user", typeof(PublicProfilePage));
+        Routing.RegisterRoute("colecoes", typeof(ColecoesPage));
+        Routing.RegisterRoute("colecao", typeof(ColecaoPage));
     }
+
 }

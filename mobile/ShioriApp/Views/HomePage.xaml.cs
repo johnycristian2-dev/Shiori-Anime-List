@@ -1,4 +1,4 @@
-using ShioriApp.ViewModels;
+﻿using ShioriApp.ViewModels;
 
 namespace ShioriApp.Views;
 
@@ -17,4 +17,7 @@ public partial class HomePage : ContentPage
         base.OnAppearing();
         await _vm.InitAsync();
     }
+
+    /// <summary>Botão ☰: abre o menu lateral (Flyout) do Shell.</summary>
+    private void AoAbrirMenu(object? sender, TappedEventArgs e) => Shell.Current.FlyoutIsPresented = true;
 }

@@ -16,6 +16,8 @@ public static class SiteSections
 {
     public static readonly IReadOnlyList<SiteSection> All =
     [
+        new("Minhas coisas", "Coleções", "Suas coleções e anotações, salvas no celular (funciona offline)", "/colecoes", "library-big", "colecoes"),
+
         new("Descobrir", "Explorar", "Filtre por gênero, temporada, formato e nota", "/explorar", "compass", "explore"),
         new("Descobrir", "Swipe", "Arraste para a direita no que quer ver", "/swipe", "layers", "swipe"),
         new("Descobrir", "Calendário", "Episódios da semana e o que estreia", "/calendario", "calendar-days", "calendar"),

@@ -2,6 +2,7 @@
 using Shiori.Core.AniList;
 using Shiori.Core.Auth;
 using Shiori.Core.List;
+using Shiori.Core.Local;
 using Shiori.Core.Profile;
 using ShioriApp.Services;
 using ShioriApp.ViewModels;
@@ -39,6 +40,12 @@ public static class MauiProgram
         builder.Services.AddSingleton<AniListClient>();
         builder.Services.AddSingleton<ProfileService>();
 
+        // Banco local SQLite (área Coleções): um arquivo no armazenamento do app + um DAO por tabela
+        builder.Services.AddSingleton(_ => new BancoLocal(Path.Combine(FileSystem.AppDataDirectory, "shiori.db3")));
+        builder.Services.AddSingleton<ColecaoDao>();
+        builder.Services.AddSingleton<ItemColecaoDao>();
+        builder.Services.AddSingleton<AnotacaoDao>();
+
         // Telas + ViewModels
         builder.Services.AddTransient<StartPage>();
         builder.Services.AddTransient<LoginPage>().AddTransient<LoginViewModel>();
@@ -58,9 +65,21 @@ public static class MauiProgram
         builder.Services.AddTransient<ForYouPage>().AddTransient<ForYouViewModel>();
         builder.Services.AddTransient<PublicProfilePage>().AddTransient<PublicProfileViewModel>();
         builder.Services.AddTransient<WebPage>();
+        builder.Services.AddTransient<ColecoesPage>().AddTransient<ColecoesViewModel>();
+        builder.Services.AddTransient<ColecaoPage>().AddTransient<ColecaoViewModel>();
+        builder.Services.AddTransient<ColecaoFormPage>().AddTransient<ColecaoFormViewModel>();
+        builder.Services.AddTransient<ItemFormPage>().AddTransient<ItemFormViewModel>();
+        builder.Services.AddTransient<AnotacaoFormPage>().AddTransient<AnotacaoFormViewModel>();
 
         // Campos de texto sem o sublinhado do Android (os campos do Shiori têm moldura própria)
         Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("SemSublinhado", (handler, _) =>
+        {
+#if ANDROID
+            handler.PlatformView.BackgroundTintList =
+                Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
+#endif
+        });
+        Microsoft.Maui.Handlers.EditorHandler.Mapper.AppendToMapping("SemSublinhado", (handler, _) =>
         {
 #if ANDROID
             handler.PlatformView.BackgroundTintList =
@@ -72,6 +91,10 @@ public static class MauiProgram
 #if ANDROID
             var plate = handler.PlatformView.FindViewById(handler.PlatformView.Context!.Resources!.GetIdentifier("search_plate", "id", "android"));
             plate?.SetBackgroundColor(Android.Graphics.Color.Transparent);
+            // o campo de texto dentro da busca também tem sublinhado próprio
+            var texto = handler.PlatformView.FindViewById(handler.PlatformView.Context!.Resources!.GetIdentifier("search_src_text", "id", "android"));
+            if (texto is not null)
+                texto.BackgroundTintList = Android.Content.Res.ColorStateList.ValueOf(Android.Graphics.Color.Transparent);
 #endif
         });
 

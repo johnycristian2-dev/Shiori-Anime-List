@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Formulário de anotação (MODAL): Entry (título, episódio), Editor (texto) e CheckBox (spoiler). -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
+             xmlns:vm="clr-namespace:ShioriApp.ViewModels"
+             x:Class="ShioriApp.Views.AnotacaoFormPage"
+             x:DataType="vm:AnotacaoFormViewModel"
+             BackgroundColor="{StaticResource Bg}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,20,16,16" RowSpacing="12">
+
+        <Grid ColumnDefinitions="Auto,*">
+            <Button Text="{x:Static app:Icons.Close}" FontFamily="Icons" FontSize="22" Style="{StaticResource Ghost}" TextColor="{StaticResource Ink}"
+                    Command="{Binding CancelarCommand}" SemanticProperties.Description="Fechar sem salvar" />
+            <Label Grid.Column="1" Text="{Binding Titulo}" Style="{StaticResource SectionTitle}" VerticalOptions="Center" Margin="6,0,0,0" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="8">
+                <!-- Grid: título e episódio lado a lado -->
+                <Grid ColumnDefinitions="*,100" ColumnSpacing="10">
+                    <Label Text="Título *" Style="{StaticResource Strong}" />
+                    <Label Grid.Column="1" Text="Episódio" Style="{StaticResource Strong}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,100" ColumnSpacing="10">
+                    <Border Style="{StaticResource Field}">
+                        <Entry Text="{Binding NomeTitulo}" Placeholder="Ex.: Que final!" MaxLength="60" />
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Field}">
+                        <Entry Text="{Binding EpisodioTexto}" Placeholder="—" Keyboard="Numeric" MaxLength="4" />
+                    </Border>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <Label Text="Anotação *" Style="{StaticResource Strong}" />
+                    <Label Grid.Column="1" Text="{Binding ContadorTexto}" Style="{StaticResource Muted}" FontSize="12" />
+                </Grid>
+                <Border Style="{StaticResource Field}">
+                    <Editor Text="{Binding Texto}" Placeholder="O que você achou?" MaxLength="1000" AutoSize="TextChanges"
+                            MinimumHeightRequest="160" TextColor="{StaticResource Ink}" PlaceholderColor="{StaticResource Muted}" FontFamily="Body" />
+                </Border>
+
+                <HorizontalStackLayout Spacing="4" Margin="-6,4,0,0">
+                    <CheckBox IsChecked="{Binding Spoiler}" Color="{StaticResource Pink}" />
+                    <Label Text="Contém spoiler (esconde o texto na lista)" TextColor="{StaticResource Ink}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Border IsVisible="{Binding TemErros}" Stroke="{StaticResource Danger}" StrokeThickness="2" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="#2a0f1e" Padding="12,10" Margin="0,8,0,0">
+                    <Label Text="{Binding Erros}" TextColor="{StaticResource Danger}" FontSize="13" />
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,2*" ColumnSpacing="10">
+            <Button Text="Cancelar" Style="{StaticResource Secondary}" Command="{Binding CancelarCommand}" />
+            <Button Grid.Column="1" Text="Salvar" Command="{Binding SalvarCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

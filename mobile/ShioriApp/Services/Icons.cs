@@ -52,11 +52,19 @@ public static class Icons
     public const string Tv = "\ue195"; // tv
     public const string BookOpen = "\ue05f"; // book-open
     public const string Sparkle = "\ue47e"; // sparkle
+    public const string Menu = "\ue115"; // menu
+    public const string Library = "\ue54e"; // library-big
+    public const string NotebookPen = "\ue596"; // notebook-pen
+    public const string FolderOpen = "\ue247"; // folder-open
+    public const string Close = "\ue1b2"; // x
+    public const string Save = "\ue14d"; // save
+    public const string Search = "\ue151"; // search
 
     /// <summary>Ícone pelo nome do Lucide (usado pelas seções da aba Mais, que vêm do Shiori.Core).</summary>
     public static readonly IReadOnlyDictionary<string, string> ByName = new Dictionary<string, string>
     {
         ["compass"] = Compass,
+        ["library-big"] = Library,
         ["layers"] = Layers,
         ["calendar-days"] = Calendar,
         ["sparkles"] = Sparkles,

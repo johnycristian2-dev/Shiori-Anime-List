@@ -10,8 +10,6 @@ namespace Shiori.Core.Web;
 /// </summary>
 public static class WebBridge
 {
-    private static readonly Uri Site = new(Config.SiteUrl);
-
     /// <summary>
     /// Página leve do mesmo domínio, aberta só para poder gravar no localStorage do site
     /// antes de carregar o site de verdade (evita carregar o site duas vezes).
@@ -58,7 +56,7 @@ public static class WebBridge
         if (url.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) return true;
         return Uri.TryCreate(url, UriKind.Absolute, out var u)
             && u.Scheme == Uri.UriSchemeHttps
-            && string.Equals(u.Host, Site.Host, StringComparison.OrdinalIgnoreCase);
+            && Config.SiteHosts.Contains(u.Host, StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>Endereço completo de uma rota do site.</summary>
