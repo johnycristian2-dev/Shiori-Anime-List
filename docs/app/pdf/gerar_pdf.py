@@ -20,7 +20,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
 # ------------------------------------------------------------------ dados da capa
-INTEGRANTES = []          # ex.: ["Fulano de Tal", "Ciclana da Silva"]
+INTEGRANTES = ["Johny Cristian Bolis"]   # nomes do grupo
+TURMA = "Turma 2024T2"
 DISCIPLINA = "Desenvolvimento Mobile — Trabalho Final"
 GITHUB = "https://github.com/johnycristian2-dev/Shiori-Anime-List/tree/feat/app-maui"
 
@@ -184,7 +185,7 @@ def montar():
           p('Lista de animes e mangás — aplicativo mobile', 'capa2'), Spacer(1, 1.2 * cm),
           p(DISCIPLINA, 'capa3'), p('.NET MAUI · C# · MVVM · SQLite', 'capa3'), Spacer(1, 1.2 * cm)]
     if INTEGRANTES:
-        e += [p('<font name="Bold">Integrantes</font>', 'capa3')] + [p(n, 'capa3') for n in INTEGRANTES]
+        e += [p('<font name="Bold">Integrante' + ('s' if len(INTEGRANTES) > 1 else '') + '</font>', 'capa3')] + [p(n, 'capa3') for n in INTEGRANTES] + [p(TURMA, 'capa3')]
     else:
         e += [p('<font name="Bold">Integrantes:</font> ________________________________', 'capa3')]
     e += [Spacer(1, 1.2 * cm), p(f'Código-fonte: <link href="{GITHUB}" color="#6b4fd8">{GITHUB}</link>', 'capa3'),
