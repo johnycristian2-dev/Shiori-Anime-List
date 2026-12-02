@@ -23,6 +23,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 INTEGRANTES = ["Johny Cristian Bolis"]   # nomes do grupo
 TURMA = "Turma 2024T2"
 DISCIPLINA = "Desenvolvimento Mobile — Trabalho Final"
+SITE = "https://shiori.com.br"
 GITHUB = "https://github.com/johnycristian2-dev/Shiori-Anime-List/tree/feat/app-maui"
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
@@ -188,7 +189,8 @@ def montar():
         e += [p('<font name="Bold">Integrante' + ('s' if len(INTEGRANTES) > 1 else '') + '</font>', 'capa3')] + [p(n, 'capa3') for n in INTEGRANTES] + [p(TURMA, 'capa3')]
     else:
         e += [p('<font name="Bold">Integrantes:</font> ________________________________', 'capa3')]
-    e += [Spacer(1, 1.2 * cm), p(f'Código-fonte: <link href="{GITHUB}" color="#6b4fd8">{GITHUB}</link>', 'capa3'),
+    e += [Spacer(1, 1.2 * cm), p(f'Site original: <link href="{SITE}" color="#6b4fd8">{SITE}</link>', 'capa3'),
+          p(f'Código-fonte: <link href="{GITHUB}" color="#6b4fd8">{GITHUB}</link>', 'capa3'),
           p('(pasta <font name="Courier">mobile/</font>)', 'capa3'), NextPageTemplate('normal'), PageBreak()]
 
     # ---------------- 1. descrição
@@ -196,6 +198,16 @@ def montar():
           p('O <b>Shiori</b> é uma lista de animes e mangás com recursos sociais. O site já existia '
             '(<font name="Courier">shiori.com.br</font>); este trabalho é o <b>aplicativo de celular</b>, feito em '
             '<b>.NET MAUI</b> (C#), que usa a mesma conta e os mesmos dados do site.'),
+          p('Inspiração: o site Shiori', 'h2'),
+          p(f'O app foi inspirado no <b>meu site Shiori</b> — <link href="{SITE}" color="#6b4fd8">{SITE}</link> —, '
+            'um projeto pessoal que já vinha sendo desenvolvido há bastante tempo, antes desta disciplina. O site já '
+            'tinha a lista de animes e mangás, perfis, recursos sociais, jogos e calendário, além de todo o '
+            'back-end (banco Supabase com contas e sincronização).'),
+          p('A ideia do trabalho foi levar essa experiência para o celular como um <b>app nativo de verdade</b>: '
+            'as telas principais foram refeitas em .NET MAUI com o mesmo visual do site (cores, fontes e ícones), '
+            'a pessoa entra com a mesma conta e a lista fica sincronizada entre o site e o app. Para os requisitos '
+            'da disciplina, foi criada uma área nova só do app, as <b>Coleções</b>, com banco SQLite local e CRUD '
+            'completo.'),
           p('O que dá para fazer no app:', 'h2')]
     e += lista([
         '<b>Entrar</b> com a conta do site; a sessão fica salva no aparelho.',
