@@ -1852,6 +1852,10 @@ const en: Record<string, string> = {
   "Não vi": "Haven't seen",
   "Arraste: ← não li · ↑ quero ler · → já li. Teclado: setas · Backspace desfaz": "Swipe: ← haven't read · ↑ want to read · → already read. Keyboard: arrows · Backspace undoes",
   "Arraste: ← não vi · ↑ quero ver · → já vi. Teclado: setas · Backspace desfaz": "Swipe: ← haven't seen · ↑ want to watch · → already watched. Keyboard: arrows · Backspace undoes",
+  "Você já conhece quase tudo daqui!": "You already know almost everything here!",
+  "Já olhamos {0} títulos dessa fonte.": "We've gone through {0} titles from this source.",
+  "Buscar mais": "Load more",
+  "Procurando títulos que você ainda não marcou…": "Looking for titles you haven't marked yet…",
 };
 
 export default en;

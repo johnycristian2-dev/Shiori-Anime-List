@@ -224,12 +224,17 @@ export default function Swipe() {
 
   // busca mais cartas quando estão acabando, com calma: uma página por vez, pausa entre elas,
   // para se der erro (o botão "Tentar de novo" volta) e no máximo 20 páginas por fonte
+  // (quem já tem muitos animes na lista pula páginas inteiras: o limite cresce a cada "Buscar mais")
   const pages = q.data?.pages.length ?? 0;
+  const [maxPages, setMaxPages] = useState(30);
+  useEffect(() => setMaxPages(30), [filters]);
+  const paused = pages >= maxPages;
   useEffect(() => {
-    if (queue.length >= 6 || !q.hasNextPage || q.isFetchingNextPage || q.isFetchNextPageError || pages >= 20) return;
-    const id = setTimeout(() => q.fetchNextPage(), pages > 1 ? 1200 : 0);
+    if (queue.length >= 6 || !q.hasNextPage || q.isFetchingNextPage || q.isFetchNextPageError || paused) return;
+    // sem cartas na tela busca na hora; com cartas sobrando vai com calma
+    const id = setTimeout(() => q.fetchNextPage(), queue.length === 0 ? 0 : 1200);
     return () => clearTimeout(id);
-  }, [queue.length, q.hasNextPage, q.isFetchingNextPage, q.isFetchNextPageError, pages, q.fetchNextPage]);
+  }, [queue.length, q.hasNextPage, q.isFetchingNextPage, q.isFetchNextPageError, paused, q.fetchNextPage]);
 
   const top = queue[0];
 
@@ -312,9 +317,19 @@ export default function Swipe() {
         ) : q.isLoading ? (
           <div className="skeleton absolute inset-0 rounded-3xl" />
         ) : !top ? (
-          q.isFetchingNextPage ? (
-            <div className="grid h-full place-items-center">
-              <Spinner className="h-10 w-10 text-pink" />
+          q.hasNextPage && paused ? (
+            <EmptyState jp="探" title={t('Você já conhece quase tudo daqui!')}>
+              {t('Já olhamos {0} títulos dessa fonte.', pages * 50)}{' '}
+              <button className="font-bold text-pink" onClick={() => setMaxPages((m) => m + 20)}>
+                {t('Buscar mais')}
+              </button>
+            </EmptyState>
+          ) : q.hasNextPage ? (
+            <div className="grid h-full place-items-center text-center text-sm font-bold text-muted">
+              <div>
+                <Spinner className="mx-auto mb-3 h-10 w-10 text-pink" />
+                {t('Procurando títulos que você ainda não marcou…')}
+              </div>
             </div>
           ) : (
             <EmptyState jp="完" title={t('Acabou essa fonte!')}>

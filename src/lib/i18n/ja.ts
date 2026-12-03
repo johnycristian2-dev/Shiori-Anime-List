@@ -1851,6 +1851,10 @@ const ja: Record<string, string> = {
   "Não vi": "未視聴",
   "Arraste: ← não li · ↑ quero ler · → já li. Teclado: setas · Backspace desfaz": "スワイプ：← 未読 ・ ↑ 読みたい ・ → 読んだ。キーボード：矢印キー ・ Backspaceで取り消し",
   "Arraste: ← não vi · ↑ quero ver · → já vi. Teclado: setas · Backspace desfaz": "スワイプ：← 未視聴 ・ ↑ 見たい ・ → 見た。キーボード：矢印キー ・ Backspaceで取り消し",
+  "Você já conhece quase tudo daqui!": "ここはほぼ全部チェック済み！",
+  "Já olhamos {0} títulos dessa fonte.": "このソースから{0}作品を確認しました。",
+  "Buscar mais": "さらに探す",
+  "Procurando títulos que você ainda não marcou…": "まだ記録していない作品を探しています…",
 };
 
 export default ja;
