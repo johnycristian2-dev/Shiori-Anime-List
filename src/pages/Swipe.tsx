@@ -222,9 +222,14 @@ export default function Swipe() {
     return (q.data?.pages.flatMap((p) => p.media) ?? []).filter((m) => !entries[m.id] && !sk.has(m.id));
   }, [q.data, entries, skipped]);
 
+  // busca mais cartas quando estão acabando, com calma: uma página por vez, pausa entre elas,
+  // para se der erro (o botão "Tentar de novo" volta) e no máximo 20 páginas por fonte
+  const pages = q.data?.pages.length ?? 0;
   useEffect(() => {
-    if (queue.length < 6 && q.hasNextPage && !q.isFetchingNextPage) q.fetchNextPage();
-  }, [queue.length, q.hasNextPage, q.isFetchingNextPage, q.fetchNextPage]);
+    if (queue.length >= 6 || !q.hasNextPage || q.isFetchingNextPage || q.isFetchNextPageError || pages >= 20) return;
+    const id = setTimeout(() => q.fetchNextPage(), pages > 1 ? 1200 : 0);
+    return () => clearTimeout(id);
+  }, [queue.length, q.hasNextPage, q.isFetchingNextPage, q.isFetchNextPageError, pages, q.fetchNextPage]);
 
   const top = queue[0];
 
@@ -301,8 +306,9 @@ export default function Swipe() {
       </div>
 
       <div className="relative mx-auto aspect-[2/3] h-[min(50dvh,600px)] max-w-full">
-        {q.error ? (
-          <ErrorBox error={q.error} onRetry={() => q.refetch()} />
+        {q.error && !top ? (
+          // erro ao buscar mais: tenta só a página que faltou (refetch recarregaria todas)
+          <ErrorBox error={q.error} onRetry={() => (q.isFetchNextPageError ? q.fetchNextPage() : q.refetch())} />
         ) : q.isLoading ? (
           <div className="skeleton absolute inset-0 rounded-3xl" />
         ) : !top ? (

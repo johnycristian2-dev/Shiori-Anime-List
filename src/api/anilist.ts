@@ -37,6 +37,35 @@ function release() {
   waiting.shift()?.();
 }
 
+/**
+ * Freio contra bloqueio do AniList (limite de ~30 pedidos por minuto por pessoa).
+ * 1) nunca passa de 25 pedidos por minuto saindo deste navegador;
+ * 2) se o AniList bloquear (429), todo mundo espera junto antes de tentar de novo.
+ * No navegador o 429 chega disfarçado de "erro de CORS" (a resposta de bloqueio não traz
+ * a liberação), então uma falha de rede com internet ligada também aciona o freio.
+ */
+const PER_MINUTE = 25;
+const sent: number[] = [];
+let blockedUntil = 0;
+let strikes = 0;
+
+function brake(seconds?: number) {
+  strikes = Math.min(strikes + 1, 4);
+  const wait = seconds ? seconds * 1000 : 15_000 * strikes; // 15 s, 30 s, 45 s, 60 s
+  blockedUntil = Math.max(blockedUntil, Date.now() + Math.min(wait, 60_000));
+}
+
+async function turn(signal?: AbortSignal) {
+  for (;;) {
+    const now = Date.now();
+    while (sent.length && now - sent[0] > 60_000) sent.shift();
+    const wait = Math.max(blockedUntil - now, sent.length >= PER_MINUTE ? 60_000 - (now - sent[0]) + 50 : 0);
+    if (wait <= 0) break;
+    await pause(wait, signal);
+  }
+  sent.push(Date.now());
+}
+
 /** Espera um pouco, mas para na hora se a tela que pediu foi fechada */
 const pause = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -56,6 +85,7 @@ export async function gql<T>(
   attempt = 0,
 ): Promise<T> {
   let res: Response;
+  await turn(opts.signal);
   await slot();
   // tempo máximo por requisição: nada de carregar pra sempre
   const timeout = new AbortController();
@@ -75,6 +105,8 @@ export async function gql<T>(
     });
   } catch (e) {
     if (opts.signal?.aborted) throw e;
+    // provável bloqueio (429 disfarçado de CORS): freia antes de qualquer outro pedido
+    if ((e as Error).name !== 'AbortError' && navigator.onLine) brake();
     const err = new AniListError(
       (e as Error).name === 'AbortError' ? t('O AniList demorou demais pra responder. Tente de novo.') : t('Sem conexão com o AniList. Verifique sua internet.'),
     );
@@ -85,10 +117,10 @@ export async function gql<T>(
     release();
   }
 
+  if (res.status === 429) brake(Number(res.headers.get('Retry-After')) || undefined);
+  else if (res.ok) strikes = 0;
   if (res.status === 429 && attempt < 2) {
-    // Limite do AniList: espera pouco (no máx. 6 s) e tenta de novo; depois mostra o erro com "Tentar de novo"
-    const retry = Math.min(Number(res.headers.get('Retry-After')) || 3, 6);
-    await pause(retry * 1000 + 300 * (attempt + 1), opts.signal);
+    // Limite do AniList: o freio acima já faz esperar; tenta de novo depois, e então mostra o erro com "Tentar de novo"
     return gql<T>(query, variables, opts, attempt + 1);
   }
 
