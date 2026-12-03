@@ -104,9 +104,10 @@ function buildFilters(src: Source, genre: string, decade: number, type: MediaTyp
 
 const exitVariants = {
   exit: (d: Decision) => ({
-    x: d === 'PLANNING' ? 600 : d === 'SKIP' ? -600 : 0,
-    y: d === 'COMPLETED' ? -700 : 40,
-    rotate: d === 'PLANNING' ? 25 : d === 'SKIP' ? -25 : 0,
+    // direita = já vi · cima/meio = quero ver · esquerda = não vi
+    x: d === 'COMPLETED' ? 600 : d === 'SKIP' ? -600 : 0,
+    y: d === 'PLANNING' ? -700 : 40,
+    rotate: d === 'COMPLETED' ? 25 : d === 'SKIP' ? -25 : 0,
     opacity: 0,
     transition: { duration: 0.35 },
   }),
@@ -117,15 +118,15 @@ function SwipeCard({ media, onDecide, decision }: { media: Media; onDecide: (d: 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotate = useTransform(x, [-250, 250], [-16, 16]);
-  const likeOp = useTransform(x, [30, 130], [0, 1]);
+  const seenOp = useTransform(x, [30, 130], [0, 1]);
   const nopeOp = useTransform(x, [-130, -30], [1, 0]);
-  const seenOp = useTransform(y, [-130, -30], [1, 0]);
+  const wantOp = useTransform(y, [-130, -30], [1, 0]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const { offset, velocity } = info;
-    if (offset.x > 120 || velocity.x > 700) onDecide('PLANNING');
+    if (offset.x > 120 || velocity.x > 700) onDecide('COMPLETED');
     else if (offset.x < -120 || velocity.x < -700) onDecide('SKIP');
-    else if (offset.y < -120 || velocity.y < -700) onDecide('COMPLETED');
+    else if (offset.y < -120 || velocity.y < -700) onDecide('PLANNING');
   };
 
   const cover = media.coverImage.extraLarge ?? media.coverImage.large;
@@ -151,14 +152,14 @@ function SwipeCard({ media, onDecide, decision }: { media: Media; onDecide: (d: 
         {cover && <img src={cover} alt="" draggable={false} className="pointer-events-none h-full w-full select-none object-cover" />}
         <div className="absolute inset-0 bg-linear-to-t from-black via-black/40 to-transparent" />
 
-        <motion.div style={{ opacity: likeOp }} className="absolute left-5 top-6 -rotate-12 rounded-xl border-4 border-yellow px-3 py-1 font-display text-2xl text-yellow">
-          {isManga(media) ? t('QUERO LER') : t('QUERO VER')}
+        <motion.div style={{ opacity: seenOp }} className="absolute left-5 top-6 -rotate-12 rounded-xl border-4 border-[#7cff8a] px-3 py-1 font-display text-2xl text-[#7cff8a]">
+          {isManga(media) ? t('JÁ LI! 完読') : t('JÁ VI! 完了')}
         </motion.div>
         <motion.div style={{ opacity: nopeOp }} className="absolute right-5 top-6 rotate-12 rounded-xl border-4 border-red-400 px-3 py-1 font-display text-2xl text-red-400">
-          {t('PULAR')}
+          {isManga(media) ? t('NÃO LI') : t('NÃO VI')}
         </motion.div>
-        <motion.div style={{ opacity: seenOp }} className="absolute inset-x-0 top-1/3 mx-auto w-fit rounded-xl border-4 border-[#7cff8a] px-3 py-1 font-display text-2xl text-[#7cff8a]">
-          {isManga(media) ? t('JÁ LI! 完読') : t('JÁ VI! 完了')}
+        <motion.div style={{ opacity: wantOp }} className="absolute inset-x-0 top-1/3 mx-auto w-fit rounded-xl border-4 border-yellow px-3 py-1 font-display text-2xl text-yellow">
+          {isManga(media) ? t('QUERO LER') : t('QUERO VER')}
         </motion.div>
 
         <div className="absolute inset-x-0 bottom-0 p-5 text-white">
@@ -251,9 +252,9 @@ export default function Swipe() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'SELECT') return;
-      if (e.key === 'ArrowRight') decide('PLANNING');
+      if (e.key === 'ArrowRight') decide('COMPLETED');
       else if (e.key === 'ArrowLeft') decide('SKIP');
-      else if (e.key === 'ArrowUp') decide('COMPLETED');
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') decide('PLANNING');
       else if (e.key === 'Backspace' || (e.key === 'z' && (e.ctrlKey || e.metaKey))) undo();
     };
     window.addEventListener('keydown', onKey);
@@ -296,7 +297,7 @@ export default function Swipe() {
       <div className="mb-3 grid grid-cols-3 gap-2 text-center text-[11px] font-black">
         <div className="panel py-1.5"><span className="text-pink">♥</span> {stats.PLANNING} {manga ? t('quero ler') : t('quero ver')}</div>
         <div className="panel py-1.5"><span className="text-cyan">✓</span> {stats.COMPLETED} {manga ? t('já li') : t('já vi')}</div>
-        <div className="panel py-1.5 text-muted">✕ {stats.SKIP}{' '}{t('pulados')}</div>
+        <div className="panel py-1.5 text-muted">✕ {stats.SKIP}{' '}{manga ? t('não li') : t('não vi')}</div>
       </div>
 
       <div className="relative mx-auto aspect-[2/3] h-[min(50dvh,600px)] max-w-full">
@@ -332,14 +333,14 @@ export default function Swipe() {
         <button className="manga-btn ghost !h-12 !w-12 !rounded-full !p-0" onClick={undo} disabled={!history.length} aria-label={t('Desfazer')}>
           <Undo2 size={18} />
         </button>
-        <button className="manga-btn !h-16 !w-16 !rounded-full !bg-red-400 !p-0 text-black" onClick={() => decide('SKIP')} disabled={!top} aria-label={t('Pular')}>
+        <button className="manga-btn !h-16 !w-16 !rounded-full !bg-red-400 !p-0 text-black" onClick={() => decide('SKIP')} disabled={!top} aria-label={manga ? t('Não li') : t('Não vi')}>
           <X size={28} strokeWidth={3} />
-        </button>
-        <button className="manga-btn !h-16 !w-16 !rounded-full !bg-[#7cff8a] !p-0 text-black" onClick={() => decide('COMPLETED')} disabled={!top} aria-label={manga ? t('Já li') : t('Já vi')}>
-          <Eye size={26} strokeWidth={3} />
         </button>
         <button className="manga-btn yellow !h-16 !w-16 !rounded-full !p-0" onClick={() => decide('PLANNING')} disabled={!top} aria-label={manga ? t('Quero ler') : t('Quero ver')}>
           <Heart size={26} strokeWidth={3} />
+        </button>
+        <button className="manga-btn !h-16 !w-16 !rounded-full !bg-[#7cff8a] !p-0 text-black" onClick={() => decide('COMPLETED')} disabled={!top} aria-label={manga ? t('Já li') : t('Já vi')}>
+          <Eye size={26} strokeWidth={3} />
         </button>
         {top && (
           <Link to={mediaPath(top)} className="manga-btn ghost !h-12 !w-12 !rounded-full !p-0" aria-label={t('Detalhes')}>
@@ -348,7 +349,9 @@ export default function Swipe() {
         )}
       </div>
       <p className="mt-4 text-center text-xs font-bold text-muted">
-        {manga ? t('Teclado: ← pular · ↑ já li · → quero ler · Backspace desfaz') : t('Teclado: ← pular · ↑ já vi · → quero ver · Backspace desfaz')}
+        {manga
+          ? t('Arraste: ← não li · ↑ quero ler · → já li. Teclado: setas · Backspace desfaz')
+          : t('Arraste: ← não vi · ↑ quero ver · → já vi. Teclado: setas · Backspace desfaz')}
       </p>
     </div>
   );

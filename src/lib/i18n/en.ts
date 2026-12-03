@@ -357,7 +357,7 @@ const en: Record<string, string> = {
   'Formato': 'Format',
   'Fundo': 'Background',
   'Gacha diário': 'Daily gacha',
-  'Gênero': 'Gender',
+  'Gênero': 'Genre',
   'gêneros': 'genres',
   'Gêneros': 'Genres',
   'Gêneros de {0}': "{0}'s genres",
@@ -1844,6 +1844,14 @@ const en: Record<string, string> = {
   "{0}x": "{0}x",
   "×": "×",
   "✅ Só finalizados": "✅ Finished only",
+  "NÃO LI": "HAVEN'T READ",
+  "NÃO VI": "HAVEN'T SEEN",
+  "não li": "not read",
+  "não vi": "not seen",
+  "Não li": "Haven't read",
+  "Não vi": "Haven't seen",
+  "Arraste: ← não li · ↑ quero ler · → já li. Teclado: setas · Backspace desfaz": "Swipe: ← haven't read · ↑ want to read · → already read. Keyboard: arrows · Backspace undoes",
+  "Arraste: ← não vi · ↑ quero ver · → já vi. Teclado: setas · Backspace desfaz": "Swipe: ← haven't seen · ↑ want to watch · → already watched. Keyboard: arrows · Backspace undoes",
 };
 
 export default en;

@@ -1843,6 +1843,14 @@ const ja: Record<string, string> = {
   "{0}x": "{0}回",
   "×": "×",
   "✅ Só finalizados": "✅ 完結のみ",
+  "NÃO LI": "未読",
+  "NÃO VI": "未視聴",
+  "não li": "未読",
+  "não vi": "未視聴",
+  "Não li": "未読",
+  "Não vi": "未視聴",
+  "Arraste: ← não li · ↑ quero ler · → já li. Teclado: setas · Backspace desfaz": "スワイプ：← 未読 ・ ↑ 読みたい ・ → 読んだ。キーボード：矢印キー ・ Backspaceで取り消し",
+  "Arraste: ← não vi · ↑ quero ver · → já vi. Teclado: setas · Backspace desfaz": "スワイプ：← 未視聴 ・ ↑ 見たい ・ → 見た。キーボード：矢印キー ・ Backspaceで取り消し",
 };
 
 export default ja;
