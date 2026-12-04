@@ -52,6 +52,7 @@ export async function renderShareCard(opts: {
     document.fonts.load('700 30px "M PLUS Rounded 1c"'),
     document.fonts.load('900 30px "Zen Kaku Gothic New"'),
   ]).catch(() => null);
+  const logo = await loadImg('/logo-256.png');
 
   const c = document.createElement('canvas');
   c.width = W;
@@ -83,19 +84,7 @@ export async function renderShareCard(opts: {
   ctx.save();
   ctx.translate(70, 60);
   ctx.rotate(-0.1);
-  ctx.fillStyle = '#000';
-  roundRect(ctx, 6, 6, 90, 90, 20);
-  ctx.fill();
-  ctx.fillStyle = PINK;
-  roundRect(ctx, 0, 0, 90, 90, 20);
-  ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = '#000';
-  ctx.stroke();
-  ctx.fillStyle = '#fff';
-  ctx.font = '900 60px "Zen Kaku Gothic New"';
-  ctx.textAlign = 'center';
-  ctx.fillText('栞', 45, 67);
+  if (logo) ctx.drawImage(logo, 0, 0, 96, 96);
   ctx.restore();
 
   ctx.textAlign = 'left';

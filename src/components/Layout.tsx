@@ -356,9 +356,8 @@ const MOBILE = [NAV[0], NAV[1], NAV[2], NAV[4]];
 export function Logo() {
   return (
     <NavLink to="/" className="flex items-center gap-2.5">
-      <span className="grid h-10 w-10 place-items-center rounded-xl border-[2.5px] border-black bg-pink font-jp text-2xl font-black text-[var(--on-pink)] shadow-[3px_3px_0_#000] -rotate-6">
-        栞
-      </span>
+      {/* marca fixa (não muda com o tema): marcador de página com 栞 */}
+      <img src="/logo-ribbon.svg" alt="" width={26} height={45} className="-my-1 h-11 w-auto -rotate-6" />
       <span className="leading-none">
         <span className="block font-display text-xl tracking-wide">{t('SHIORI')}</span>
         <span className="block font-jp text-[10px] font-bold tracking-[0.3em] text-pink">アニメリスト</span>
