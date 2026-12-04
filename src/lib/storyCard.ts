@@ -105,8 +105,7 @@ export async function renderStoryCard(opts: {
 
   const top = opts.top.slice(0, 3);
   const watching = opts.watching.slice(0, 4);
-  const [logo, bg, avatar, ...imgs] = await Promise.all([
-    loadImg('/logo-256.png'),
+  const [bg, avatar, ...imgs] = await Promise.all([
     top[0]?.cover ? loadImg(top[0].cover) : Promise.resolve(null),
     opts.avatar ? loadImg(opts.avatar) : Promise.resolve(null),
     ...top.map((e) => (e.cover ? loadImg(e.cover) : Promise.resolve(null))),
@@ -141,7 +140,17 @@ export async function renderStoryCard(opts: {
 
   /* topo: logo */
   ctx.textAlign = 'left';
-  if (logo) ctx.drawImage(logo, 70, 90, 80, 80);
+  ctx.fillStyle = PINK;
+  roundRect(ctx, 70, 90, 74, 74, 18);
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#000';
+  ctx.stroke();
+  ctx.fillStyle = '#1a1240';
+  ctx.font = '900 50px "Zen Kaku Gothic New"';
+  ctx.textAlign = 'center';
+  ctx.fillText('栞', 107, 146);
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#fff';
   ctx.font = '40px "Dela Gothic One"';
   ctx.fillText('SHIORI', 166, 140);
