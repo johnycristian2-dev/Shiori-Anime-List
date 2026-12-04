@@ -89,14 +89,12 @@ export function ConfigAdmin() {
   if (!form) return <Spinner className="mx-auto mt-10 h-8 w-8 text-pink" />;
   const save = async () => {
     try {
-      await saveConfig('amazon_tag', form.amazon_tag.trim());
-      await saveConfig('kofi_url', form.kofi_url.trim());
-      await saveConfig('apoiase_url', form.apoiase_url.trim());
-      await saveConfig('payments_on', form.payments_on ? 'true' : 'false');
-      await saveConfig('pix_key', form.pix_key.trim());
-      await saveConfig('pix_name', form.pix_name.trim());
-      await saveConfig('pix_city', form.pix_city.trim());
-      await saveConfig('turnstile_site', form.turnstile_site.trim());
+      // salva só o que você mudou aqui: nunca sobrescreve um valor que mudou em outro lugar
+      // enquanto esta tela estava aberta (ex.: a chave do Turnstile)
+      const base = cfg.data;
+      const text = ['amazon_tag', 'kofi_url', 'apoiase_url', 'pix_key', 'pix_name', 'pix_city', 'turnstile_site'] as const;
+      for (const k of text) if (!base || form[k].trim() !== base[k].trim()) await saveConfig(k, form[k].trim());
+      if (!base || form.payments_on !== base.payments_on) await saveConfig('payments_on', form.payments_on ? 'true' : 'false');
       qc.invalidateQueries({ queryKey: ['app-config'] });
       toast(t('Configuração salva'));
     } catch (e) {

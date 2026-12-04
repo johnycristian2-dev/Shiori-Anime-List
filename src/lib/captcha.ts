@@ -24,7 +24,12 @@ function getKey() {
     const { data } = await supabase.from('app_config').select('value').eq('key', 'turnstile_site').maybeSingle();
     return data?.value?.trim() || null;
   })().catch(() => null);
-  return siteKey;
+  // sem chave: pergunta de novo na próxima vez (se a chave for configurada depois, já vale sem recarregar)
+  const p = siteKey;
+  void p.then((k) => {
+    if (!k && siteKey === p) siteKey = null;
+  });
+  return p;
 }
 
 let script: Promise<void> | null = null;
