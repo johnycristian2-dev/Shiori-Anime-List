@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Navegação do app (Shell). Junta os 4 tipos de navegação vistos em aula:
+  - Tabbed: as 5 abas de baixo (Início, Buscar, Minha lista, Perfil, Mais);
+  - Flyout: o menu lateral (☰ ou arrastar da borda esquerda), com as abas e a página Coleções;
+  - Navigation: telas que abrem por cima com botão voltar (rotas em AppShell.xaml.cs);
+  - Modal: formulários das Coleções (PushModalAsync, em Services/Formularios.cs).
+  "start" (abertura) e "login" ficam fora do menu e das abas.
+-->
+<Shell
+    x:Class="ShioriApp.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:app="clr-namespace:ShioriApp"
+    xmlns:views="clr-namespace:ShioriApp.Views"
+    xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
+    Title="Shiori"
+    Shell.FlyoutBehavior="Flyout"
+    FlyoutBackgroundColor="{StaticResource Bg}"
+    FlyoutWidth="290"
+    Shell.BackgroundColor="{StaticResource Bg}"
+    Shell.ForegroundColor="{StaticResource Ink}"
+    Shell.TitleColor="{StaticResource Ink}"
+    Shell.TabBarBackgroundColor="{StaticResource Panel}"
+    Shell.TabBarForegroundColor="{StaticResource Pink}"
+    Shell.TabBarTitleColor="{StaticResource Pink}"
+    Shell.TabBarUnselectedColor="{StaticResource Muted}">
+
+    <!-- Cabeçalho do menu lateral -->
+    <Shell.FlyoutHeader>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="20,36,20,20" BackgroundColor="{StaticResource Panel}">
+            <controls:LogoTile Size="52" />
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Text="Shiori 栞" Style="{StaticResource Display}" FontSize="22" />
+                <Label Text="Sua lista de animes e mangás" Style="{StaticResource Muted}" FontSize="12" />
+            </VerticalStackLayout>
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <!-- Como cada aba aparece no menu lateral -->
+    <Shell.ItemTemplate>
+        <DataTemplate x:DataType="BaseShellItem">
+            <Grid ColumnDefinitions="28,*" ColumnSpacing="14" Padding="22,13">
+                <Image Source="{Binding FlyoutIcon}" HeightRequest="22" WidthRequest="22" />
+                <Label Grid.Column="1" Text="{Binding Title}" FontFamily="BodyBold" FontSize="15" TextColor="{StaticResource Ink}" VerticalOptions="Center" />
+            </Grid>
+        </DataTemplate>
+    </Shell.ItemTemplate>
+
+    <!-- Abertura animada (primeira tela) e Login: fora das abas e do menu -->
+    <ShellContent Route="start" ContentTemplate="{DataTemplate views:StartPage}" FlyoutItemIsVisible="False" />
+    <ShellContent Route="login" ContentTemplate="{DataTemplate views:LoginPage}" FlyoutItemIsVisible="False" />
+
+    <!-- As 5 abas. AsMultipleItems = cada aba também vira um item do menu lateral -->
+    <FlyoutItem Route="main" FlyoutDisplayOptions="AsMultipleItems">
+        <ShellContent Route="home" Title="Início" Icon="tab_home.png" ContentTemplate="{DataTemplate views:HomePage}" />
+        <ShellContent Route="search" Title="Buscar" Icon="tab_search.png" ContentTemplate="{DataTemplate views:SearchPage}" />
+        <ShellContent Route="mylist" Title="Minha lista" Icon="tab_list.png" ContentTemplate="{DataTemplate views:MyListPage}" />
+        <ShellContent Route="profile" Title="Perfil" Icon="tab_profile.png" ContentTemplate="{DataTemplate views:ProfilePage}" />
+        <ShellContent Route="more" Title="Mais" Icon="tab_more.png" ContentTemplate="{DataTemplate views:MorePage}" />
+    </FlyoutItem>
+
+    <!-- Página própria do menu lateral (Flyout page): Coleções, fora das abas -->
+    <FlyoutItem Route="colecoesmenu" Title="Coleções (offline)">
+        <FlyoutItem.Icon>
+            <FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Library}" Color="{StaticResource Cyan}" Size="22" />
+        </FlyoutItem.Icon>
+        <ShellContent Title="Coleções" ContentTemplate="{DataTemplate views:ColecoesPage}" />
+    </FlyoutItem>
+</Shell>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Formulário de coleção (abre como MODAL). Serve para criar e para editar.
+  Componentes: Entry, Editor, RadioButton (cor), CheckBox (favorita), Label de erros e Buttons.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
+             xmlns:vm="clr-namespace:ShioriApp.ViewModels"
+             x:Class="ShioriApp.Views.ColecaoFormPage"
+             x:DataType="vm:ColecaoFormViewModel"
+             BackgroundColor="{StaticResource Bg}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,20,16,16" RowSpacing="12">
+
+        <!-- Cabeçalho do modal -->
+        <Grid ColumnDefinitions="Auto,*">
+            <Button Text="{x:Static app:Icons.Close}" FontFamily="Icons" FontSize="22" Style="{StaticResource Ghost}" TextColor="{StaticResource Ink}"
+                    Command="{Binding CancelarCommand}" SemanticProperties.Description="Fechar sem salvar" />
+            <Label Grid.Column="1" Text="{Binding Titulo}" Style="{StaticResource SectionTitle}" VerticalOptions="Center" Margin="6,0,0,0" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="8">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Nome *" Style="{StaticResource Strong}" />
+                    <Label Grid.Column="1" Text="{Binding ContadorNome}" Style="{StaticResource Muted}" FontSize="12" />
+                </Grid>
+                <Border Style="{StaticResource Field}">
+                    <Entry Text="{Binding Nome}" Placeholder="Ex.: Pra ver no fim de semana" MaxLength="40" ReturnType="Next" />
+                </Border>
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                    <Label Text="Descrição (opcional)" Style="{StaticResource Strong}" />
+                    <Label Grid.Column="1" Text="{Binding ContadorDescricao}" Style="{StaticResource Muted}" FontSize="12" />
+                </Grid>
+                <Border Style="{StaticResource Field}">
+                    <Editor Text="{Binding Descricao}" Placeholder="Do que se trata essa coleção?" MaxLength="200" AutoSize="TextChanges"
+                            MinimumHeightRequest="90" TextColor="{StaticResource Ink}" PlaceholderColor="{StaticResource Muted}" FontFamily="Body" />
+                </Border>
+
+                <Label Text="Cor da etiqueta" Style="{StaticResource Strong}" Margin="0,8,0,0" />
+                <!-- RadioButtons do mesmo grupo: só uma cor pode ficar marcada -->
+                <FlexLayout BindableLayout.ItemsSource="{Binding CoresDisponiveis}" Wrap="Wrap"
+                            RadioButtonGroup.GroupName="corColecao" RadioButtonGroup.SelectedValue="{Binding Cor}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:OpcaoCor">
+                            <RadioButton Content="{Binding Nome}" Value="{Binding Hex}" TextColor="{Binding Hex, Converter={StaticResource HexColor}}"
+                                         FontFamily="BodyBold" Margin="0,0,14,0" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <!-- CheckBox: opção sim/não -->
+                <HorizontalStackLayout Spacing="4" Margin="-6,8,0,0">
+                    <CheckBox IsChecked="{Binding Favorita}" Color="{StaticResource Pink}" />
+                    <Label Text="Favorita (aparece no topo da lista)" TextColor="{StaticResource Ink}" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <!-- Erros de validação -->
+                <Border IsVisible="{Binding TemErros}" Stroke="{StaticResource Danger}" StrokeThickness="2" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="#2a0f1e" Padding="12,10" Margin="0,8,0,0">
+                    <Label Text="{Binding Erros}" TextColor="{StaticResource Danger}" FontSize="13" />
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,2*" ColumnSpacing="10">
+            <Button Text="Cancelar" Style="{StaticResource Secondary}" Command="{Binding CancelarCommand}" />
+            <Button Grid.Column="1" Text="Salvar" Command="{Binding SalvarCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

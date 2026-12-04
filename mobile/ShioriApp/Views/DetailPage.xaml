@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
+             xmlns:vm="clr-namespace:ShioriApp.ViewModels"
+             xmlns:ani="clr-namespace:Shiori.Core.AniList;assembly=Shiori.Core"
+             xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
+             x:Class="ShioriApp.Views.DetailPage"
+             x:DataType="vm:DetailViewModel"
+             x:Name="Page"
+             Title="{Binding Summary.DisplayTitle}"
+             BackgroundColor="{StaticResource Bg}">
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Spacing="14" Padding="0,0,0,32">
+
+                <!-- Banner + capa -->
+                <Grid HeightRequest="230">
+                    <Image Source="{Binding Detail.Banner}" Aspect="AspectFill" Opacity="0.55" HeightRequest="160" VerticalOptions="Start" />
+                    <BoxView VerticalOptions="Start" HeightRequest="160">
+                        <BoxView.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="Transparent" Offset="0.3" />
+                                <GradientStop Color="{StaticResource Bg}" Offset="1" />
+                            </LinearGradientBrush>
+                        </BoxView.Background>
+                    </BoxView>
+                    <Grid ColumnDefinitions="110,*" ColumnSpacing="14" Padding="16,0" VerticalOptions="End">
+                        <controls:MangaFrame Accent="{Binding Summary.Color, Converter={StaticResource HexColor}}" Radius="14" HeightRequest="168">
+                            <Image Source="{Binding Summary.Cover}" Aspect="AspectFill" />
+                        </controls:MangaFrame>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="End" Spacing="4">
+                            <Label Text="{Binding Summary.DisplayTitle}" Style="{StaticResource Display}" FontSize="20" />
+                            <Label Text="{Binding Summary.TitleNative}" Style="{StaticResource Muted}" />
+                            <Label Text="{Binding Subtitle}" Style="{StaticResource Muted}" FontSize="12" />
+                            <Label TextColor="{StaticResource Yellow}" FontAttributes="Bold"
+                                   IsVisible="{Binding Summary.AverageScore, Converter={StaticResource HasValue}}"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Star}" FontFamily="Icons" /><Span Text="{Binding Summary.AverageScore, StringFormat=' {0}%'}" /></FormattedString></Label.FormattedText></Label>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Grid>
+
+                <controls:ErrorView />
+
+                <!-- Próximo episódio -->
+                <Border Style="{StaticResource Chip}" BackgroundColor="{StaticResource Panel}" Margin="16,0" HorizontalOptions="Start" IsVisible="{Binding HasNextEpisode}">
+                    <Label TextColor="{StaticResource Cyan}" FontSize="13"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Clock}" FontFamily="Icons" /><Span Text="{Binding NextEpisodeText, StringFormat='  {0}'}" /></FormattedString></Label.FormattedText></Label>
+                </Border>
+
+                <!-- Minha lista -->
+                <controls:MangaFrame Margin="16,0" Inner="14" Accent="{StaticResource Cyan}">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="NA MINHA LISTA" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                            <ActivityIndicator Grid.Column="1" IsRunning="{Binding IsSaving}" IsVisible="{Binding IsSaving}" Color="{StaticResource Pink}" HeightRequest="20" />
+                        </Grid>
+                        <Label Text="Escolha um status para adicionar:" Style="{StaticResource Muted}" IsVisible="{Binding NotInList}" />
+
+                        <FlexLayout BindableLayout.ItemsSource="{Binding StatusChoices}" Wrap="Wrap" JustifyContent="Start">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StatusChoice">
+                                    <Button Text="{Binding Label}" Margin="0,0,8,8" CornerRadius="999" Padding="14,6" FontSize="13"
+                                            BackgroundColor="{StaticResource Line}" TextColor="{StaticResource Ink}" BorderColor="{Binding Color}" BorderWidth="0"
+                                            Command="{Binding SetStatusCommand, Source={RelativeSource AncestorType={x:Type vm:DetailViewModel}}, x:DataType=vm:DetailViewModel}" CommandParameter="{Binding Status}">
+                                        <Button.Triggers>
+                                            <DataTrigger TargetType="Button" Binding="{Binding Selected}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{Binding Color}" />
+                                                <Setter Property="TextColor" Value="{StaticResource OnPink}" />
+                                            </DataTrigger>
+                                        </Button.Triggers>
+                                    </Button>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </FlexLayout>
+
+                        <VerticalStackLayout IsVisible="{Binding InList}" Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding ProgressText}" TextColor="{StaticResource Ink}" VerticalOptions="Center" FontAttributes="Bold" />
+                                <Button Grid.Column="1" Text="−1" Style="{StaticResource Square}" Command="{Binding DecrementCommand}" />
+                                <Button Grid.Column="2" Text="+1" Style="{StaticResource Square}" Command="{Binding IncrementCommand}" BackgroundColor="{StaticResource Pink}" TextColor="{StaticResource OnPink}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                <Label Text="{Binding ScoreText}" TextColor="{StaticResource Ink}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="−" Style="{StaticResource Square}" Command="{Binding ScoreDownCommand}" />
+                                <Button Grid.Column="2" Text="+" Style="{StaticResource Square}" Command="{Binding ScoreUpCommand}" />
+                            </Grid>
+                            <HorizontalStackLayout Spacing="8">
+                                <Button Text="{Binding FavoriteText}" Style="{StaticResource Ghost}" Command="{Binding ToggleFavoriteCommand}" ContentLayout="Left,8">
+                                    <Button.ImageSource><FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.Heart}" Color="{StaticResource Pink}" Size="18" /></Button.ImageSource>
+                                </Button>
+                                <Button Text="Remover" Style="{StaticResource Ghost}" TextColor="{StaticResource Danger}" Command="{Binding RemoveCommand}" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </controls:MangaFrame>
+
+                <!-- Gêneros -->
+                <FlexLayout BindableLayout.ItemsSource="{Binding Summary.Genres}" Wrap="Wrap" Margin="16,0">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Border Style="{StaticResource Chip}" Margin="0,0,6,6">
+                                <Label Text="{Binding .}" FontSize="12" TextColor="{StaticResource Ink}" />
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <!-- Sinopse -->
+                <VerticalStackLayout Margin="16,0" Spacing="6">
+                    <controls:SectionHeader Title="Sinopse" Jp="あらすじ" Padding="0,12,0,0" />
+                    <Label Text="{Binding Detail.Description}" TextColor="{StaticResource Ink}" LineHeight="1.3" />
+                    <!-- Estúdios: toque abre a página do estúdio -->
+                    <FlexLayout BindableLayout.ItemsSource="{Binding StudioRefs}" Wrap="Wrap" Margin="0,4,0,0">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="ani:PersonSummary">
+                                <Border Style="{StaticResource Chip}" BackgroundColor="{StaticResource Panel}" Stroke="{StaticResource Line}" StrokeThickness="1" Margin="0,0,6,6">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding OpenStudioCommand, Source={RelativeSource AncestorType={x:Type vm:DetailViewModel}}, x:DataType=vm:DetailViewModel}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Label FontSize="12" TextColor="{StaticResource Pink}"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Clapperboard}" FontFamily="Icons" /><Span Text="{Binding Name, StringFormat='  {0}'}" /></FormattedString></Label.FormattedText></Label>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+
+                <!-- Personagens -->
+                <controls:SectionHeader Title="Personagens" Jp="キャラクター" />
+                <CollectionView ItemsSource="{Binding Detail.Characters}" HeightRequest="150" SelectionMode="None">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.Header><ContentView WidthRequest="14" /></CollectionView.Header>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="ani:CharacterSummary">
+                            <VerticalStackLayout WidthRequest="90" Spacing="4">
+                                <VerticalStackLayout.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCharacterCommand, Source={RelativeSource AncestorType={x:Type vm:DetailViewModel}}, x:DataType=vm:DetailViewModel}" CommandParameter="{Binding .}" />
+                                </VerticalStackLayout.GestureRecognizers>
+                                <Border StrokeThickness="0" StrokeShape="RoundRectangle 10" HeightRequest="110" BackgroundColor="{StaticResource Panel}">
+                                    <Image Source="{Binding Image}" Aspect="AspectFill" />
+                                </Border>
+                                <Label Text="{Binding Name}" FontSize="11" MaxLines="2" LineBreakMode="TailTruncation" TextColor="{StaticResource Ink}" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Button Text="Ver página completa no Shiori" Margin="16,0" Command="{Binding OpenOnSiteCommand}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" Color="{StaticResource Pink}"
+                           VerticalOptions="Center" HorizontalOptions="Center" />
+    </Grid>
+</ContentPage>

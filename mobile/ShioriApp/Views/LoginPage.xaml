@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
+             xmlns:vm="clr-namespace:ShioriApp.ViewModels"
+             xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
+             x:Class="ShioriApp.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False"
+             Shell.FlyoutBehavior="Disabled"
+             BackgroundColor="{StaticResource Bg}">
+    <Grid>
+        <controls:GlowBackdrop />
+
+        <!-- 栞 gigante e apagado ao fundo -->
+        <Label Text="栞" FontFamily="BodyBold" FontSize="360" TextColor="{StaticResource Pink}" Opacity="0.05"
+               HorizontalOptions="End" VerticalOptions="Start" TranslationX="90" TranslationY="-60" InputTransparent="True" />
+
+        <ScrollView>
+            <VerticalStackLayout Padding="24,56,24,32" Spacing="22" MaximumWidthRequest="440">
+
+                <!-- Marca -->
+                <VerticalStackLayout x:Name="Brand" Spacing="10">
+                    <controls:LogoTile />
+                    <Label Text="SHIORI" Style="{StaticResource Display}" FontSize="40" HorizontalOptions="Center" CharacterSpacing="4" />
+                    <Label Text="ア ニ メ リ ス ト" FontFamily="BodyBold" FontSize="13" TextColor="{StaticResource Pink}" HorizontalOptions="Center" CharacterSpacing="3" />
+                    <Label Text="Sua lista de animes e mangás, agora no bolso." Style="{StaticResource Muted}" FontSize="14" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <!-- Cartão de login (quadro de mangá) -->
+                <controls:MangaFrame x:Name="FormCard" Inner="20,22">
+                    <VerticalStackLayout Spacing="14">
+                        <Grid>
+                            <Label Text="ログイン" Style="{StaticResource JpGhost}" FontSize="30" HorizontalOptions="End" VerticalOptions="Center" Opacity="0.22" />
+                            <Label Text="Entrar" Style="{StaticResource SectionTitle}" FontSize="22" />
+                        </Grid>
+                        <Label Text="Use a mesma conta do site." Style="{StaticResource Muted}" Margin="0,-6,0,0" />
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="E-MAIL" Style="{StaticResource Caption}" />
+                            <Border Style="{StaticResource Field}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                    <Label Text="{x:Static app:Icons.Mail}" Style="{StaticResource Icon}" FontSize="20" TextColor="{StaticResource Muted}" />
+                                    <Entry Grid.Column="1" Text="{Binding Email}" Keyboard="Email" Placeholder="voce@exemplo.com" ReturnType="Next" AutomationId="Email" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="SENHA" Style="{StaticResource Caption}" />
+                            <Border Style="{StaticResource Field}">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                    <Label Text="{x:Static app:Icons.Lock}" Style="{StaticResource Icon}" FontSize="20" TextColor="{StaticResource Muted}" />
+                                    <Entry Grid.Column="1" Text="{Binding Password}" IsPassword="{Binding HidePassword}" Placeholder="Sua senha" ReturnType="Go"
+                                           ReturnCommand="{Binding SignInCommand}" AutomationId="Password" />
+                                    <Button Grid.Column="2" Text="{Binding EyeIcon}" Style="{StaticResource Ghost}" FontFamily="Icons" FontSize="20" TextColor="{StaticResource Muted}" Padding="4,0"
+                                            Command="{Binding TogglePasswordCommand}" SemanticProperties.Description="Mostrar ou esconder a senha" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Erro -->
+                        <Border IsVisible="{Binding HasError}" BackgroundColor="#33ff6b6b" Stroke="{StaticResource Danger}" StrokeThickness="2"
+                                StrokeShape="RoundRectangle 12" Padding="12,8">
+                            <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Ink}" FontSize="13" />
+                        </Border>
+
+                        <Grid Margin="0,6,0,0">
+                            <Button Text="Entrar" Command="{Binding SignInCommand}" FontSize="17" Padding="18,14" ContentLayout="Right,10"
+                                    IsVisible="{Binding IsLoading, Converter={StaticResource Not}}">
+                                <Button.ImageSource><FontImageSource FontFamily="Icons" Glyph="{x:Static app:Icons.ArrowRight}" Color="#1a1240" Size="20" /></Button.ImageSource>
+                            </Button>
+                            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" HeightRequest="40" />
+                        </Grid>
+
+                        <Button Text="Esqueci a senha" Style="{StaticResource Ghost}" HorizontalOptions="Center" Command="{Binding ForgotPasswordCommand}" FontSize="13" />
+                    </VerticalStackLayout>
+                </controls:MangaFrame>
+
+                <!-- Criar conta -->
+                <VerticalStackLayout x:Name="SignUp" Spacing="10">
+                    <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="10">
+                        <BoxView HeightRequest="2" Color="{StaticResource Line}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="novo por aqui?" Style="{StaticResource Muted}" FontSize="12" />
+                        <BoxView Grid.Column="2" HeightRequest="2" Color="{StaticResource Line}" VerticalOptions="Center" />
+                    </Grid>
+                    <Button Text="Criar conta grátis" Style="{StaticResource Secondary}" Command="{Binding CreateAccountCommand}" />
+                    <Label Text="O cadastro abre no site e já vale para o app." Style="{StaticResource Muted}" FontSize="12" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

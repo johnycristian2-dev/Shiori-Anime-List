@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Abertura animada: aparece logo depois do splash do sistema, enquanto o app lê a sessão. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
+             x:Class="ShioriApp.Views.StartPage"
+             Shell.NavBarIsVisible="False"
+             Shell.FlyoutBehavior="Disabled"
+             Shell.TabBarIsVisible="False"
+             BackgroundColor="{StaticResource Bg}">
+    <Grid>
+        <controls:GlowBackdrop />
+
+        <!-- 栞 gigante e apagado ao fundo -->
+        <Label x:Name="Watermark" Text="栞" FontFamily="BodyBold" FontSize="420" TextColor="{StaticResource Pink}" Opacity="0"
+               HorizontalOptions="Center" VerticalOptions="Center" TranslationY="-40" />
+
+        <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="18">
+            <controls:LogoTile x:Name="Logo" Scale="0.4" Opacity="0" Rotation="-14" />
+            <VerticalStackLayout x:Name="Texts" Opacity="0" TranslationY="24" Spacing="4">
+                <Label Text="SHIORI" Style="{StaticResource Display}" FontSize="44" HorizontalOptions="Center" CharacterSpacing="4" />
+                <Label Text="ア ニ メ リ ス ト" FontFamily="BodyBold" FontSize="14" TextColor="{StaticResource Pink}" HorizontalOptions="Center" CharacterSpacing="3" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+
+        <VerticalStackLayout x:Name="Footer" VerticalOptions="End" Margin="0,0,0,48" Opacity="0" Spacing="10">
+            <ActivityIndicator IsRunning="True" HeightRequest="22" WidthRequest="22" />
+            <Label Text="sua lista de animes e mangás" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

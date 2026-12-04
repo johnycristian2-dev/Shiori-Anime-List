@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Coleções (banco SQLite do celular): lista com busca em tempo real.
+  Toque no cartão = abre a coleção; lápis = edita (modal); lixeira = exclui (com confirmação).
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
+             xmlns:vm="clr-namespace:ShioriApp.ViewModels"
+             xmlns:local="clr-namespace:Shiori.Core.Local;assembly=Shiori.Core"
+             xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
+             x:Class="ShioriApp.Views.ColecoesPage"
+             x:DataType="vm:ColecoesViewModel"
+             Title="Coleções"
+             BackgroundColor="{StaticResource Bg}">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="16,8,16,16" RowSpacing="10">
+
+        <!-- Cabeçalho -->
+        <VerticalStackLayout Spacing="2">
+            <controls:SectionHeader Title="Minhas coleções" Jp="コレクション" Margin="-16,0" />
+            <Label Text="Salvas neste celular — funcionam mesmo sem internet." Style="{StaticResource Muted}" FontSize="13" />
+            <Label Text="{Binding Resumo}" FontFamily="BodyBold" FontSize="12" TextColor="{StaticResource Cyan}" />
+        </VerticalStackLayout>
+
+        <!-- Busca em tempo real (filtra a cada letra) -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="12,2">
+            <SearchBar Text="{Binding Filtro}" Placeholder="Buscar por nome ou descrição…" TextColor="{StaticResource Ink}"
+                       PlaceholderColor="{StaticResource Muted}" CancelButtonColor="{StaticResource Muted}" BackgroundColor="Transparent" />
+        </Border>
+
+        <!-- Lista (CollectionView = RecyclerView no Android) -->
+        <controls:ErrorView Grid.Row="2" VerticalOptions="Start" />
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Colecoes}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Spacing="8" Margin="0,40" HorizontalOptions="Center">
+                    <Label Text="{x:Static app:Icons.Library}" Style="{StaticResource Icon}" FontSize="44" TextColor="{StaticResource Muted}" HorizontalOptions="Center" />
+                    <Label Text="Nenhuma coleção por aqui." Style="{StaticResource Strong}" HorizontalOptions="Center" />
+                    <Label Text="Crie uma no botão abaixo — ex.: &quot;Pra ver no fim de semana&quot;." Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:Colecao">
+                    <Border Style="{StaticResource Card}" Padding="0">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AbrirCommand, Source={RelativeSource AncestorType={x:Type vm:ColecoesViewModel}}, x:DataType=vm:ColecoesViewModel}" CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <!-- Grid: faixa de cor | textos | botões -->
+                        <Grid ColumnDefinitions="8,*,Auto" ColumnSpacing="12">
+                            <BoxView Color="{Binding Cor, Converter={StaticResource HexColor}}" />
+                            <VerticalStackLayout Grid.Column="1" Padding="0,12" Spacing="2" VerticalOptions="Center">
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="{x:Static app:Icons.Star}" Style="{StaticResource Icon}" FontSize="15" TextColor="{StaticResource Yellow}" IsVisible="{Binding Favorita}" VerticalOptions="Center" />
+                                    <Label Text="{Binding Nome}" FontFamily="BodyBold" FontSize="16" TextColor="{StaticResource Ink}" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding Descricao}" Style="{StaticResource Muted}" FontSize="13" MaxLines="2" LineBreakMode="TailTruncation"
+                                       IsVisible="{Binding Descricao, Converter={StaticResource HasValue}}" />
+                                <Label Text="{Binding QtdItens, StringFormat='{0} itens'}" FontSize="12" TextColor="{StaticResource Cyan}" FontFamily="BodyBold" />
+                            </VerticalStackLayout>
+                            <HorizontalStackLayout Grid.Column="2" Spacing="0" Padding="0,0,6,0">
+                                <Button Text="{x:Static app:Icons.Pencil}" FontFamily="Icons" FontSize="18" Style="{StaticResource Ghost}" TextColor="{StaticResource Ink}"
+                                        Command="{Binding EditarCommand, Source={RelativeSource AncestorType={x:Type vm:ColecoesViewModel}}, x:DataType=vm:ColecoesViewModel}" CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="Editar coleção" />
+                                <Button Text="{x:Static app:Icons.Trash}" FontFamily="Icons" FontSize="18" Style="{StaticResource Ghost}" TextColor="{StaticResource Danger}"
+                                        Command="{Binding ExcluirCommand, Source={RelativeSource AncestorType={x:Type vm:ColecoesViewModel}}, x:DataType=vm:ColecoesViewModel}" CommandParameter="{Binding .}"
+                                        SemanticProperties.Description="Excluir coleção" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button Grid.Row="3" Text="+  Nova coleção" Command="{Binding NovaCommand}" />
+    </Grid>
+</ContentPage>

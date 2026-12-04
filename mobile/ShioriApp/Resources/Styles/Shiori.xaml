@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<!--
+  Sistema visual do Shiori (o mesmo do site): "quadro de mangá" — borda preta grossa,
+  sombra dura deslocada, títulos em Dela Gothic One e japonês "fantasma" atrás dos títulos.
+  As cores vêm de Colors.xaml. Para mudar o visual do app inteiro, mexa aqui.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:conv="clr-namespace:ShioriApp.Converters">
+
+    <conv:InvertBoolConverter x:Key="Not" />
+    <conv:StatusColorConverter x:Key="StatusColor" />
+    <conv:NotNullConverter x:Key="HasValue" />
+    <conv:HexToColorConverter x:Key="HexColor" />
+    <conv:IconNameConverter x:Key="IconName" />
+
+    <!-- Sombras duras (sem desfoque), como as do site -->
+    <Shadow x:Key="HardShadow" Brush="#000000" Offset="4,4" Radius="0" Opacity="1" />
+    <Shadow x:Key="SmallShadow" Brush="#000000" Offset="2,2" Radius="0" Opacity="1" />
+    <Shadow x:Key="PinkShadow" Brush="#cbb2ff" Offset="5,5" Radius="0" Opacity="1" />
+    <Shadow x:Key="CyanShadow" Brush="#3de2ff" Offset="5,5" Radius="0" Opacity="1" />
+    <Shadow x:Key="YellowShadow" Brush="#ffe14d" Offset="5,5" Radius="0" Opacity="1" />
+    <Shadow x:Key="GlowShadow" Brush="#cbb2ff" Offset="0,0" Radius="28" Opacity="0.55" />
+
+    <!-- ===================== Textos ===================== -->
+
+    <Style TargetType="Label" ApplyToDerivedTypes="True">
+        <Setter Property="FontFamily" Value="Body" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <!-- Título grande (fonte de destaque do site) -->
+    <Style x:Key="Display" TargetType="Label">
+        <Setter Property="FontFamily" Value="Display" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontSize" Value="24" />
+    </Style>
+
+    <Style x:Key="SectionTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="Display" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="FontSize" Value="18" />
+    </Style>
+
+    <!-- Japonês "fantasma": grande, apagado, atrás dos títulos -->
+    <Style x:Key="JpGhost" TargetType="Label">
+        <Setter Property="FontFamily" Value="BodyBold" />
+        <Setter Property="TextColor" Value="{StaticResource Pink}" />
+        <Setter Property="Opacity" Value="0.16" />
+        <Setter Property="FontSize" Value="38" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <!-- Ícone Lucide (os mesmos do site): Text="{x:Static app:Icons.Calendar}" -->
+    <Style x:Key="Icon" TargetType="Label">
+        <Setter Property="FontFamily" Value="Icons" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="TextColor" Value="{StaticResource Pink}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <!-- Texto pequeno em caixa alta (rótulos) -->
+    <Style x:Key="Caption" TargetType="Label">
+        <Setter Property="FontFamily" Value="BodyBold" />
+        <Setter Property="TextColor" Value="{StaticResource Muted}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="CharacterSpacing" Value="1.6" />
+    </Style>
+
+    <Style x:Key="Muted" TargetType="Label">
+        <Setter Property="FontFamily" Value="Body" />
+        <Setter Property="TextColor" Value="{StaticResource Muted}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="Strong" TargetType="Label">
+        <Setter Property="FontFamily" Value="BodyBold" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+    </Style>
+
+    <!-- ===================== Cartões ===================== -->
+
+    <!-- Painel calmo (listas, formulários) -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+        <Setter Property="Stroke" Value="{StaticResource Line}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+    </Style>
+
+    <!-- Borda preta sem sombra (para sombra dura deslocada, use o controle MangaFrame) -->
+    <Style x:Key="MangaCard" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+        <Setter Property="Stroke" Value="#000000" />
+        <Setter Property="StrokeThickness" Value="2.5" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 18" />
+    </Style>
+
+    <!-- Moldura das capas (borda preta + sombra dura) -->
+    <Style x:Key="CoverFrame" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+        <Setter Property="Stroke" Value="#000000" />
+        <Setter Property="StrokeThickness" Value="2.5" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+    </Style>
+
+    <!-- Etiqueta arredondada (gêneros, status) -->
+    <Style x:Key="Chip" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+        <Setter Property="Stroke" Value="{StaticResource Line}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 999" />
+        <Setter Property="Padding" Value="12,5" />
+    </Style>
+
+    <!-- Selo pequeno com borda preta (nota, "EM ALTA #1") -->
+    <Style x:Key="Sticker" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Yellow}" />
+        <Setter Property="Stroke" Value="#000000" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="Shadow" Value="{StaticResource SmallShadow}" />
+    </Style>
+
+    <!-- Campo de texto emoldurado -->
+    <Style x:Key="Field" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="#120e2b" />
+        <Setter Property="Stroke" Value="{StaticResource Line}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="14,2" />
+    </Style>
+
+    <!-- ===================== Botões ===================== -->
+
+    <!-- Botão principal: rosa, borda preta, sombra dura (o "manga-btn" do site) -->
+    <Style TargetType="Button">
+        <Setter Property="FontFamily" Value="BodyBold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Pink}" />
+        <Setter Property="TextColor" Value="{StaticResource OnPink}" />
+        <Setter Property="BorderColor" Value="#000000" />
+        <Setter Property="BorderWidth" Value="2.5" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="18,12" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
+        <Setter Property="Shadow" Value="{StaticResource HardShadow}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="TranslationX" Value="2" />
+                            <Setter Property="TranslationY" Value="2" />
+                            <Setter Property="Shadow" Value="{StaticResource SmallShadow}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="Opacity" Value="0.55" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="PointerOver" />
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Botão secundário: escuro com borda -->
+    <Style x:Key="Secondary" TargetType="Button">
+        <Setter Property="FontFamily" Value="BodyBold" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="BorderColor" Value="#000000" />
+        <Setter Property="BorderWidth" Value="2.5" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="Shadow" Value="{StaticResource HardShadow}" />
+    </Style>
+
+    <!-- Botão sem fundo (links) -->
+    <Style x:Key="Ghost" TargetType="Button">
+        <Setter Property="FontFamily" Value="BodyBold" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{StaticResource Pink}" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Shadow" Value="{x:Null}" />
+    </Style>
+
+    <!-- Botão quadradinho (+1, −1) -->
+    <Style x:Key="Square" TargetType="Button">
+        <Setter Property="FontFamily" Value="BodyBold" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Line}" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="BorderColor" Value="#000000" />
+        <Setter Property="BorderWidth" Value="2" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="46" />
+        <Setter Property="HeightRequest" Value="42" />
+        <Setter Property="MinimumWidthRequest" Value="46" />
+        <Setter Property="Shadow" Value="{StaticResource SmallShadow}" />
+    </Style>
+
+    <!-- Atalho arredondado -->
+    <Style x:Key="QuickLink" TargetType="Button">
+        <Setter Property="FontFamily" Value="BodyBold" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="BorderColor" Value="{StaticResource Line}" />
+        <Setter Property="BorderWidth" Value="2" />
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Shadow" Value="{x:Null}" />
+    </Style>
+
+    <!-- ===================== Campos ===================== -->
+
+    <Style TargetType="Entry">
+        <Setter Property="FontFamily" Value="Body" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="PlaceholderColor" Value="#6f6896" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="MinimumHeightRequest" Value="46" />
+    </Style>
+
+    <Style TargetType="SearchBar">
+        <Setter Property="FontFamily" Value="Body" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="PlaceholderColor" Value="#6f6896" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+    </Style>
+
+    <Style TargetType="Picker">
+        <Setter Property="FontFamily" Value="Body" />
+        <Setter Property="TextColor" Value="{StaticResource Ink}" />
+        <Setter Property="TitleColor" Value="{StaticResource Muted}" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{StaticResource Pink}" />
+    </Style>
+</ResourceDictionary>

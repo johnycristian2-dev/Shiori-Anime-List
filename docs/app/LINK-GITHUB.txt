@@ -1,0 +1,6 @@
+Shiori - app mobile (.NET MAUI)
+Codigo-fonte no GitHub (pasta mobile/):
+https://github.com/johnycristian2-dev/Shiori-Anime-List/tree/feat/app-maui
+
+Documentacao em PDF (descricao + prints de todas as telas):
+https://github.com/johnycristian2-dev/Shiori-Anime-List/blob/feat/app-maui/docs/app/Shiori-App-Documentacao.pdf

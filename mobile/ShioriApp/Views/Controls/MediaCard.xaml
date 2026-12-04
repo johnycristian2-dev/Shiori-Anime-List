@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Cartão de anime/mangá: capa em "quadro de mangá" — borda preta e sombra dura na cor da própria capa
+  (a cor que o AniList dá para cada título, como a cor de destaque do site).
+-->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:app="clr-namespace:ShioriApp"
+             xmlns:ani="clr-namespace:Shiori.Core.AniList;assembly=Shiori.Core"
+             xmlns:controls="clr-namespace:ShioriApp.Views.Controls"
+             x:Class="ShioriApp.Views.Controls.MediaCard"
+             x:DataType="ani:MediaSummary">
+    <VerticalStackLayout Spacing="8" WidthRequest="{OnIdiom Phone=124, Default=140}" Padding="0">
+        <controls:MangaFrame Accent="{Binding Color, Converter={StaticResource HexColor}}" Radius="14" Depth="5"
+                             HeightRequest="{OnIdiom Phone=180, Default=204}">
+            <Grid>
+                <Image Source="{Binding Cover}" Aspect="AspectFill" />
+                <Border Style="{StaticResource Sticker}" Padding="6,1" HorizontalOptions="End" VerticalOptions="Start" Margin="6"
+                        IsVisible="{Binding AverageScore, Converter={StaticResource HasValue}}">
+                    <Label FontSize="11" FontFamily="BodyBold" TextColor="#1a1240"><Label.FormattedText><FormattedString><Span Text="{x:Static app:Icons.Star}" FontFamily="Icons" /><Span Text="{Binding AverageScore, StringFormat=' {0}'}" /></FormattedString></Label.FormattedText></Label>
+                </Border>
+            </Grid>
+        </controls:MangaFrame>
+        <Label Text="{Binding DisplayTitle}" MaxLines="2" LineBreakMode="TailTruncation" FontSize="13" FontFamily="BodyBold" TextColor="{StaticResource Ink}" />
+    </VerticalStackLayout>
+</ContentView>
