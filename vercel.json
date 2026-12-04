@@ -41,6 +41,17 @@
   ],
   "rewrites": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(GPTBot|ClaudeBot|Claude-Web|anthropic-ai|CCBot|Bytespider|PerplexityBot|Amazonbot|Diffbot|cohere-ai|Meta-ExternalAgent|ImagesiftBot|omgili|Timpibot|PetalBot|Scrapy|img2dataset).*"
+        }
+      ],
+      "destination": "/ia-bloqueada.txt"
+    },
+    {
       "source": "/anime/:id(\\d+)",
       "destination": "/api/page?t=anime&id=:id"
     },
