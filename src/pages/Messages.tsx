@@ -37,20 +37,15 @@ export default function Messages() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <SectionTitle
-        jp="手紙"
-        title={t('Mensagens')}
-        action={
-        <div className="flex gap-2">
-          <button className="manga-btn !py-1.5 text-sm" onClick={() => setPicker('direct')}>
-            <MessageCirclePlus size={16} /> {t('Nova conversa')}
-          </button>
-          <button className="manga-btn ghost !py-1.5 text-sm" onClick={() => setPicker('group')}>
-            <Users size={16} /> {t('Novo grupo')}
-          </button>
-        </div>
-        }
-      />
+      <SectionTitle jp="手紙" title={t('Mensagens')} />
+      <div className="-mt-3 flex flex-wrap gap-2">
+        <button className="manga-btn !py-1.5 text-sm" onClick={() => setPicker('direct')}>
+          <MessageCirclePlus size={16} /> {t('Nova conversa')}
+        </button>
+        <button className="manga-btn ghost !py-1.5 text-sm" onClick={() => setPicker('group')}>
+          <Users size={16} /> {t('Novo grupo')}
+        </button>
+      </div>
       {!!q.data?.threads.length && (
         <label className="field flex items-center gap-2 !py-2">
           <Search size={15} className="text-muted" />

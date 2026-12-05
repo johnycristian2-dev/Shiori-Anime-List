@@ -247,7 +247,7 @@ export default function DmThread() {
                 <UserPlus size={17} />
               </button>
               <button
-                className="rounded-lg p-2 text-muted hover:bg-panel-2 hover:text-ink"
+                className="hidden rounded-lg p-2 text-muted hover:bg-panel-2 hover:text-ink sm:inline-flex"
                 title={t('Renomear grupo')}
                 aria-label={t('Renomear grupo')}
                 onClick={() => {
