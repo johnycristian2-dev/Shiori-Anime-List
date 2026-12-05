@@ -49,8 +49,9 @@ CI: `.github/workflows/ci.yml` roda tipos, testes, build, traduções e extensã
 - Edge Functions: `shiori-pay`/`shiori-pay-refund`/`shiori-admin` exigem JWT; `shiori-pay-webhook`, `game-cover`, `shiori-tick`, `shiori-staff-push`, `shiori-backup` não (fazem a própria checagem).
 
 ## Pendências que dependem do dono
-- Token do Mercado Pago; tag de afiliado da Amazon; chaves do Turnstile (Site Key na Moderação → Site, depois o segredo no Supabase).
-- Vercel → Firewall → Bot Management → bloquear robôs de IA.
+- Token do Mercado Pago (por enquanto só Pix estático); tag de afiliado da Amazon. Turnstile já ligado (Site Key em app_config, segredo no Supabase Auth).
+- Google Search Console verificado por arquivo (public/google8f0b24bd7c217051.html — não apagar) e sitemap enviado.
+- Robôs de IA: bloqueados no vercel.json (rewrite por user-agent) + robots.txt; o "Deny" do painel não vale no plano Hobby.
 - Publicar a extensão na Chrome Web Store (pacote gerado por `npm run build:ext`).
 
 ## Ideia de próximo passo (desempenho)
