@@ -135,12 +135,26 @@ function Alerts() {
                 ? t('curtiu seu post')
                 : n.kind === 'comment'
                   ? t('comentou no seu post')
-                  : t('aceitou seu pedido');
+                  : n.kind === 'mention'
+                    ? t('mencionou você no chat')
+                    : n.kind === 'club_invite'
+                      ? t('convidou você pra um clube')
+                      : n.kind === 'club_join'
+                        ? t('entrou no seu clube')
+                        : t('aceitou seu pedido');
         return (
           <div key={n.id} className={`panel flex flex-wrap items-center gap-3 p-3 ${n.read ? '' : 'border-pink!'}`}>
             <UserLink p={p} size={36} />
             <span className="text-sm text-muted">
               {text}
+              {n.link && (
+                <>
+                  {' '}
+                  <Link to={n.link} className="font-bold text-ink hover:text-pink">
+                    {n.preview ? `“${n.preview.slice(0, 60)}${n.preview.length > 60 ? '…' : ''}”` : t('ver')}
+                  </Link>
+                </>
+              )}
               {post && (
                 <>
                   {' '}

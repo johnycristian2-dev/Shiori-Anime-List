@@ -24,6 +24,13 @@ import {
   getRoom,
   joinRoom,
   loadMessages,
+  loadReactions,
+  toggleReaction,
+  watchReactions,
+  addReaction,
+  removeReaction,
+  type ReactionMap,
+  type Reaction,
   muteUser,
   myChatStatus,
   sendMessage,
@@ -34,6 +41,8 @@ import {
 } from '../sync/chat';
 import { useCloudUser } from '../sync/cloud';
 import { amIAdmin, type MiniProfile } from '../sync/social';
+import { mentionQuery, ReactionChips, ReactionPicker, RichText } from '../components/Reactions';
+import { useAccount } from '../sync/account';
 
 function useRoomInfo(roomId: string) {
   const mediaId = roomId.startsWith('media:') ? Number(roomId.slice(6)) : NaN;
@@ -77,6 +86,11 @@ function Message({
   onReply,
   onReport,
   onRemoved,
+  reactions,
+  me,
+  myUsername,
+  onReact,
+  names,
 }: {
   m: ChatMessage;
   author?: MiniProfile;
@@ -89,6 +103,11 @@ function Message({
   onReply: () => void;
   onReport: () => void;
   onRemoved: () => void;
+  reactions?: Partial<Record<Reaction, string[]>>;
+  me?: string;
+  myUsername?: string | null;
+  onReact: (e: Reaction, on: boolean) => void;
+  names: (ids: string[]) => string;
 }) {
   const clean = useUI((s) => s.cleanText);
   const toast = useUI((s) => s.toast);
@@ -131,7 +150,9 @@ function Message({
           </div>
         )}
         <div className="relative">
-          <p className={`whitespace-pre-line break-words text-sm leading-relaxed ${hide ? 'select-none blur-sm' : ''}`}>{text}</p>
+          <p className={`whitespace-pre-line break-words text-sm leading-relaxed ${hide ? 'select-none blur-sm' : ''}`}>
+            <RichText text={text} me={myUsername} />
+          </p>
           {hide && (
             <button className="absolute inset-0 flex items-center gap-1.5 text-xs font-black text-yellow" onClick={() => setReveal(true)}>
               <Eye size={13} />
@@ -144,8 +165,10 @@ function Message({
           )}
           {!hide && m.episode != null && <span className="text-[10px] font-black text-yellow">⚠ {t('spoiler até o {0} {1}', unit, m.episode)}</span>}
         </div>
+        <ReactionChips counts={reactions} me={me} onToggle={onReact} names={names} />
       </div>
       <div className="absolute -top-3 right-2 hidden gap-0.5 rounded-lg border-2 border-line bg-panel p-0.5 shadow group-hover:flex">
+        {me && <ReactionPicker onPick={(e) => onReact(e, !(reactions?.[e] ?? []).includes(me))} />}
         <IconBtn icon={CornerUpLeft} label={t('Responder')} onClick={onReply} />
         {!mine && author && <IconBtn icon={Flag} label={t('Denunciar')} onClick={onReport} />}
         {(mine || admin) && <IconBtn icon={Trash2} label={t('Apagar')} onClick={() => act(async () => { await deleteMessage(m.id); onRemoved(); })} />}
@@ -195,8 +218,15 @@ export default function ChatRoom() {
   const [sending, setSending] = useState(false);
   const [reporting, setReporting] = useState<{ p: MiniProfile; id: number } | null>(null);
   const [newBelow, setNewBelow] = useState(0);
+  const [reactions, setReactions] = useState<ReactionMap>({});
+  const [typing, setTyping] = useState<Record<string, number>>({});
+  const [mention, setMention] = useState<{ q: string; start: number } | null>(null);
   const list = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const atBottom = useRef(true);
+  const live = useRef<ReturnType<typeof joinRoom> | null>(null);
+  const ids = useRef(new Set<number>());
+  const myUsername = useAccount((s) => s.profile?.username ?? null);
 
   const scrollDown = useCallback((smooth = false) => {
     const el = list.current;
@@ -215,16 +245,23 @@ export default function ChatRoom() {
         if (!alive) return;
         setMessages(r.messages);
         setProfiles((p) => ({ ...p, ...r.profiles }));
+        loadReactions('chat_reactions', r.messages.map((m) => m.id)).then(setReactions).catch(() => undefined);
         setHasMore(r.messages.length === 50);
         setLoading(false);
         requestAnimationFrame(() => scrollDown());
       })
       .catch((e) => alive && (setError(e), setLoading(false)));
     const leave = joinRoom(roomId, {
+      onTyping: (uid) => setTyping((tp) => ({ ...tp, [uid]: Date.now() })),
       onInsert: async (m) => {
         const ps = await authors([m.user_id]).catch(() => ({}));
         setProfiles((p) => ({ ...p, ...ps }));
         setMessages((arr) => (arr.some((x) => x.id === m.id) ? arr : [...arr, m]));
+        setTyping((tp) => {
+          const n = { ...tp };
+          delete n[m.user_id];
+          return n;
+        });
         if (atBottom.current) requestAnimationFrame(() => scrollDown(true));
         else setNewBelow((n) => n + 1);
       },
@@ -232,11 +269,56 @@ export default function ChatRoom() {
       onDelete: (id) => setMessages((arr) => arr.filter((x) => x.id !== id)),
       onPresence: (users, guests) => setOnline({ users, guests }),
     });
+    live.current = leave;
+    const stopReactions = watchReactions('chat_reactions', roomId, (kind, r) => {
+      if (!ids.current.has(r.message_id)) return;
+      setReactions((map) => (kind === 'add' ? addReaction(map, r) : removeReaction(map, r)));
+    });
     return () => {
       alive = false;
       leave();
+      live.current = null;
+      stopReactions();
     };
   }, [roomId, scrollDown, user?.id]);
+
+  useEffect(() => {
+    ids.current = new Set(messages.map((m) => m.id));
+  }, [messages]);
+
+  // "digitando…" some depois de 4 s sem sinal
+  useEffect(() => {
+    if (!Object.keys(typing).length) return;
+    const tm = setInterval(() => setTyping((tp) => Object.fromEntries(Object.entries(tp).filter(([, at]) => Date.now() - at < 4000))), 1000);
+    return () => clearInterval(tm);
+  }, [typing]);
+
+  const react = async (mid: number, e: Reaction, on: boolean) => {
+    if (!user) return;
+    const r = { message_id: mid, user_id: user.id, emoji: e };
+    setReactions((map) => (on ? addReaction(map, r) : removeReaction(map, r)));
+    try {
+      await toggleReaction('chat_reactions', mid, e, on);
+    } catch (err) {
+      setReactions((map) => (on ? removeReaction(map, r) : addReaction(map, r)));
+      toast((err as Error).message, 'err');
+    }
+  };
+  const names = (uids: string[]) => uids.map((u) => displayName(profiles[u])).slice(0, 8).join(', ') + (uids.length > 8 ? '…' : '');
+  const typingNames = Object.keys(typing).map((u) => displayName(profiles[u]));
+  const candidates = mention
+    ? Object.values({ ...profiles, ...Object.fromEntries(online.users.map((u) => [u.user_id, u as MiniProfile])) })
+        .filter((p) => p.user_id !== user?.id && (p.username.toLowerCase().startsWith(mention.q) || (p.display_name ?? '').toLowerCase().startsWith(mention.q)))
+        .slice(0, 6)
+    : [];
+  const pickMention = (p: MiniProfile) => {
+    if (!mention) return;
+    const caret = input.current?.selectionStart ?? text.length;
+    const next = `${text.slice(0, mention.start)}@${p.username} ${text.slice(caret)}`;
+    setText(next);
+    setMention(null);
+    requestAnimationFrame(() => input.current?.focus());
+  };
 
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
 
@@ -247,6 +329,9 @@ export default function ChatRoom() {
     const prevHeight = el?.scrollHeight ?? 0;
     const r = await loadMessages(roomId, before);
     setProfiles((p) => ({ ...p, ...r.profiles }));
+    loadReactions('chat_reactions', r.messages.map((m) => m.id))
+      .then((more) => setReactions((map) => ({ ...more, ...map })))
+      .catch(() => undefined);
     setMessages((arr) => [...r.messages, ...arr]);
     setHasMore(r.messages.length === 50);
     requestAnimationFrame(() => {
@@ -360,6 +445,11 @@ export default function ChatRoom() {
                   onReply={() => setReplyTo(m)}
                   onReport={() => profiles[m.user_id] && setReporting({ p: profiles[m.user_id], id: m.id })}
                   onRemoved={() => setMessages((arr) => arr.filter((x) => x.id !== m.id))}
+                  reactions={reactions[m.id]}
+                  me={logged ? user!.id : undefined}
+                  myUsername={myUsername}
+                  onReact={(e, on) => react(m.id, e, on)}
+                  names={names}
                 />
               );
             })
@@ -404,15 +494,44 @@ export default function ChatRoom() {
                 </button>
               </div>
             )}
+            {typingNames.length > 0 && (
+              <div className="flex items-center gap-1.5 px-1 text-xs font-bold text-muted">
+                <span className="typing-dots" aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {typingNames.length > 3 ? t('Várias pessoas digitando…') : t('{0} digitando…', typingNames.join(', '))}
+              </div>
+            )}
+            {candidates.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {candidates.map((p) => (
+                  <button key={p.user_id} className="chip !py-0.5 !text-xs" onMouseDown={(e) => (e.preventDefault(), pickMention(p))}>
+                    @{p.username}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex items-end gap-2">
               <textarea
+                ref={input}
                 className="field max-h-32 min-h-[2.75rem] flex-1 resize-none !py-2.5 text-sm"
                 rows={1}
                 maxLength={500}
                 placeholder={t('Mensagem… (Enter envia, Shift+Enter pula linha)')}
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  setMention(mentionQuery(e.target.value, e.target.selectionStart ?? e.target.value.length));
+                  if (e.target.value) live.current?.typing();
+                }}
                 onKeyDown={(e) => {
+                  if (e.key === 'Tab' && candidates.length) {
+                    e.preventDefault();
+                    pickMention(candidates[0]);
+                    return;
+                  }
                   if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
                     send();

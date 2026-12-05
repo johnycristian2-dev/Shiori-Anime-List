@@ -50,7 +50,9 @@ export interface Notification {
   id: number;
   actor: string | null;
   post_id?: number | null;
-  kind: 'follow' | 'request' | 'accepted' | 'like' | 'comment';
+  kind: 'follow' | 'request' | 'accepted' | 'like' | 'comment' | 'mention' | 'club_invite' | 'club_join';
+  link?: string | null;
+  preview?: string | null;
   read: boolean;
   created_at: string;
 }
@@ -241,7 +243,7 @@ export async function friendsWithMedia(mediaId: number) {
 
 // ───────────── Notificações ─────────────
 export async function loadNotifications() {
-  const { data, error } = await sb().from('notifications').select('id,actor,kind,read,created_at,post_id').eq('user_id', me()).order('created_at', { ascending: false }).limit(40);
+  const { data, error } = await sb().from('notifications').select('id,actor,kind,read,created_at,post_id,link,preview').eq('user_id', me()).order('created_at', { ascending: false }).limit(40);
   if (error) throw friendly(error);
   const items = (data ?? []) as Notification[];
   const postIds = [...new Set(items.map((n) => n.post_id).filter((x): x is number => !!x))];

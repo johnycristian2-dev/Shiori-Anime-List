@@ -24,27 +24,10 @@ import {
   type DmMessage,
 } from '../sync/dm';
 import { miniProfiles, type MiniProfile } from '../sync/social';
+import { addReaction, loadReactions, removeReaction, toggleReaction, watchReactions, type Reaction, type ReactionMap } from '../sync/chat';
+import { ReactionChips, ReactionPicker, RichText } from '../components/Reactions';
+import { useAccount } from '../sync/account';
 import { FriendPicker, GroupAvatar } from './Messages';
-
-const LINK_RE = /(https?:\/\/[^\s<]+)/g;
-
-/** Texto da mensagem com links clicáveis (sempre em nova aba e sem passar quem você é) */
-function Body({ text }: { text: string }) {
-  const parts = maskProfanity(text).split(LINK_RE);
-  return (
-    <>
-      {parts.map((p, i) =>
-        i % 2 ? (
-          <a key={i} href={p} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all underline">
-            {p}
-          </a>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
-    </>
-  );
-}
 
 export default function DmThread() {
   const id = useParams().id ?? '';
@@ -70,6 +53,9 @@ export default function DmThread() {
   const list = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
   const live = useRef<ReturnType<typeof joinThread> | null>(null);
+  const [reactions, setReactions] = useState<ReactionMap>({});
+  const ids = useRef(new Set<number>());
+  const myUsername = useAccount((s) => s.profile?.username ?? null);
 
   const scrollDown = useCallback((smooth = false) => {
     const el = list.current;
@@ -91,6 +77,7 @@ export default function DmThread() {
         if (!alive) return;
         setMessages(ms);
         setHasMore(ms.length === 50);
+        loadReactions('dm_reactions', ms.map((m) => m.id)).then(setReactions).catch(() => undefined);
         setLoading(false);
         requestAnimationFrame(() => scrollDown());
         markRead(id).catch(() => undefined);
@@ -116,12 +103,17 @@ export default function DmThread() {
       onTyping: (uid) => setTyping((tp) => ({ ...tp, [uid]: Date.now() })),
       onOnline: (ids) => setOnline(ids),
     });
+    const stopReactions = watchReactions('dm_reactions', id, (kind, r) => {
+      if (!ids.current.has(r.message_id)) return;
+      setReactions((map) => (kind === 'add' ? addReaction(map, r) : removeReaction(map, r)));
+    });
     const vis = () => document.visibilityState === 'visible' && markRead(id).catch(() => undefined);
     document.addEventListener('visibilitychange', vis);
     return () => {
       alive = false;
       live.current?.leave();
       live.current = null;
+      stopReactions();
       document.removeEventListener('visibilitychange', vis);
       qc.invalidateQueries({ queryKey: ['dm-threads'] });
     };
@@ -140,6 +132,9 @@ export default function DmThread() {
   }, [typing]);
 
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
+  useEffect(() => {
+    ids.current = new Set(messages.map((m) => m.id));
+  }, [messages]);
 
   if (!me) return <ErrorBox error={new Error(t('Entre na sua conta primeiro.'))} />;
   if (info.isLoading) return <Spinner className="mx-auto mt-10 h-8 w-8 text-pink" />;
@@ -163,9 +158,24 @@ export default function DmThread() {
     const prev = el?.scrollHeight ?? 0;
     const older = await loadDm(id, before);
     setMessages((arr) => [...older, ...arr]);
+    loadReactions('dm_reactions', older.map((m) => m.id))
+      .then((more) => setReactions((map) => ({ ...more, ...map })))
+      .catch(() => undefined);
     setHasMore(older.length === 50);
     requestAnimationFrame(() => el && (el.scrollTop = el.scrollHeight - prev));
   };
+
+  const react = async (mid: number, e: Reaction, on: boolean) => {
+    const r = { message_id: mid, user_id: me, emoji: e };
+    setReactions((map) => (on ? addReaction(map, r) : removeReaction(map, r)));
+    try {
+      await toggleReaction('dm_reactions', mid, e, on);
+    } catch (err) {
+      setReactions((map) => (on ? removeReaction(map, r) : addReaction(map, r)));
+      toast((err as Error).message, 'err');
+    }
+  };
+  const names = (uids: string[]) => uids.map((u) => (u === me ? t('você') : displayName(profiles[u]))).join(', ');
 
   const send = async () => {
     const body = text.trim();
@@ -322,10 +332,12 @@ export default function DmThread() {
                         className={`whitespace-pre-wrap break-words rounded-2xl border-2 border-black px-3 py-2 text-sm shadow-[2px_2px_0_#000] ${own ? 'rounded-br-md bg-pink text-[var(--on-pink)]' : 'rounded-bl-md bg-panel-2'}`}
                         title={new Date(m.created_at).toLocaleString(locale())}
                       >
-                        <Body text={m.body} />
+                        <RichText text={maskProfanity(m.body)} me={myUsername} />
                       </div>
+                      <ReactionChips counts={reactions[m.id]} me={me} onToggle={(e, on) => react(m.id, e, on)} names={names} />
                     </div>
                     <div className="flex shrink-0 items-center opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+                      <ReactionPicker onPick={(e) => react(m.id, e, !(reactions[m.id]?.[e] ?? []).includes(me))} />
                       <button className="rounded-md p-1.5 text-muted hover:bg-panel-2 hover:text-ink" aria-label={t('Responder')} title={t('Responder')} onClick={() => setReplyTo(m)}>
                         <CornerUpLeft size={14} />
                       </button>

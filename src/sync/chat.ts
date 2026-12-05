@@ -155,6 +155,7 @@ export function joinRoom(
     onUpdate: (m: ChatMessage) => void;
     onDelete: (id: number) => void;
     onPresence: (users: PresenceUser[], guests: number) => void;
+    onTyping?: (userId: string) => void;
   },
 ) {
   const client = sb();
@@ -168,6 +169,10 @@ export function joinRoom(
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_messages' }, (p) => {
       const id = (p.old as { id?: number }).id;
       if (id) handlers.onDelete(id);
+    })
+    .on('broadcast', { event: 'typing' }, (p) => {
+      const uid = (p.payload as { u?: string })?.u;
+      if (uid && UUID_RE.test(uid) && uid !== me?.user_id) handlers.onTyping?.(uid);
     })
     .on('presence', { event: 'sync' }, async () => {
       // Presença é anunciada pelo próprio navegador, então não confiamos no nome/foto que vem nela:
@@ -186,7 +191,66 @@ export function joinRoom(
         me ? { user_id: me.user_id } : { guest: true },
       );
     });
-  return () => {
+  let last = 0;
+  const leave = () => {
     client.removeChannel(channel);
   };
+  /** avisa a sala que você está digitando (no máximo a cada 2,5 s) */
+  leave.typing = () => {
+    if (!me || Date.now() - last < 2500) return;
+    last = Date.now();
+    channel.send({ type: 'broadcast', event: 'typing', payload: { u: me.user_id } }).catch(() => undefined);
+  };
+  return leave;
 }
+
+// ─── reações com emoji ───
+export const REACTIONS = ['❤️', '😂', '😮', '😢', '🔥', '👍', '👀', '💀'] as const;
+export type Reaction = (typeof REACTIONS)[number];
+/** contagem por mensagem: { [msgId]: { '❤️': ['user1', 'user2'] } } */
+export type ReactionMap = Record<number, Partial<Record<Reaction, string[]>>>;
+
+export function addReaction(map: ReactionMap, r: { message_id: number; user_id: string; emoji: string }): ReactionMap {
+  const cur = map[r.message_id] ?? {};
+  const list = cur[r.emoji as Reaction] ?? [];
+  if (list.includes(r.user_id)) return map;
+  return { ...map, [r.message_id]: { ...cur, [r.emoji]: [...list, r.user_id] } };
+}
+export function removeReaction(map: ReactionMap, r: { message_id: number; user_id: string; emoji: string }): ReactionMap {
+  const cur = map[r.message_id];
+  if (!cur?.[r.emoji as Reaction]) return map;
+  const list = cur[r.emoji as Reaction]!.filter((u) => u !== r.user_id);
+  const next = { ...cur, [r.emoji]: list };
+  if (!list.length) delete next[r.emoji as Reaction];
+  return { ...map, [r.message_id]: next };
+}
+
+export async function loadReactions(table: 'chat_reactions' | 'dm_reactions', ids: number[]): Promise<ReactionMap> {
+  if (!ids.length || !supabase) return {};
+  const { data } = await supabase.from(table).select('message_id,user_id,emoji').in('message_id', ids).limit(2000);
+  let map: ReactionMap = {};
+  for (const r of (data ?? []) as { message_id: number; user_id: string; emoji: string }[]) map = addReaction(map, r);
+  return map;
+}
+
+export async function toggleReaction(table: 'chat_reactions' | 'dm_reactions', messageId: number, emoji: Reaction, on: boolean) {
+  const q = sb().from(table);
+  const { error } = on ? await q.insert({ message_id: messageId, emoji }) : await q.delete().eq('message_id', messageId).eq('emoji', emoji).eq('user_id', useCloudUser.getState().user?.id ?? '');
+  if (error && !/duplicate key/.test(error.message)) throw friendly(error);
+}
+
+/** Escuta reações novas/tiradas (o filtro por mensagem é feito por quem chama) */
+export function watchReactions(table: 'chat_reactions' | 'dm_reactions', key: string, onChange: (kind: 'add' | 'remove', r: { message_id: number; user_id: string; emoji: string }) => void) {
+  const client = sb();
+  const ch = client
+    .channel(`${table}:${key}`)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table }, (p) => onChange('add', p.new as never))
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table }, (p) => onChange('remove', p.old as never))
+    .subscribe();
+  return () => {
+    client.removeChannel(ch);
+  };
+}
+
+/** @apelido vira link pro perfil */
+export const MENTION_RE = /(@[A-Za-z0-9_]{3,20})/g;
