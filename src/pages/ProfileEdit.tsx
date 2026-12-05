@@ -126,8 +126,10 @@ function BannerPicker({ entries, onPick, onClose }: { entries: ListEntry[]; onPi
       return r.Page.media.filter((m) => m.bannerImage);
     },
   });
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), []);
   return (
-    <div className="panel pop-in mt-3 space-y-3 p-4">
+    <div ref={box} className="panel pop-in mb-6 space-y-3 p-4">
       <div className="flex items-center justify-between gap-2">
         <b className="text-sm">{t('Banners dos animes da sua lista')}</b>
         <button className="manga-btn ghost !p-1.5" onClick={onClose} aria-label={t('Fechar')}>
@@ -140,9 +142,18 @@ function BannerPicker({ entries, onPick, onClose }: { entries: ListEntry[]; onPi
         <div className="grid h-24 place-items-center">
           <Spinner className="h-6 w-6 text-pink" />
         </div>
+      ) : q.isError ? (
+        <div className="space-y-2 text-sm">
+          <p className="text-muted">{(q.error as Error).message}</p>
+          <button className="manga-btn !py-1.5 text-sm" onClick={() => q.refetch()}>
+            {t('Tentar de novo')}
+          </button>
+        </div>
+      ) : !q.data?.length ? (
+        <p className="text-sm text-muted">{t('Nenhum anime da sua lista tem banner ainda.')}</p>
       ) : (
         <div className="grid max-h-96 gap-2 overflow-y-auto sm:grid-cols-2">
-          {(q.data ?? []).map((m) => (
+          {q.data.map((m) => (
             <button key={m.id} className="group relative overflow-hidden rounded-[var(--radius-sm)] border-2 border-black" onClick={() => onPick(m.bannerImage!)}>
               <img src={m.bannerImage!} alt="" loading="lazy" className="aspect-[3/1] w-full object-cover transition group-hover:scale-105" />
               <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-2 py-1 text-left text-[11px] font-bold text-white">{m.title.romaji}</span>
@@ -324,6 +335,16 @@ export default function ProfileEdit() {
           <p className="w-full text-[11px] font-bold text-muted">{t('Imagens enviadas são reduzidas e convertidas no seu aparelho (sem dados de localização). Não envie fotos de outras pessoas sem permissão.')}</p>
         </div>
       </section>
+      {picker === 'banner' && (
+        <BannerPicker
+          entries={sorted}
+          onClose={() => setPicker(null)}
+          onPick={(url) => {
+            setPicker(null);
+            setImage('banner', url);
+          }}
+        />
+      )}
       <PlusBanner userId={user?.id} />
       {picker === 'avatar' && (
         <AvatarPicker
@@ -332,16 +353,6 @@ export default function ProfileEdit() {
           onPick={(url) => {
             setPicker(null);
             setImage('avatar', url);
-          }}
-        />
-      )}
-      {picker === 'banner' && (
-        <BannerPicker
-          entries={sorted}
-          onClose={() => setPicker(null)}
-          onPick={(url) => {
-            setPicker(null);
-            setImage('banner', url);
           }}
         />
       )}

@@ -1998,6 +1998,7 @@ const ja: Record<string, string> = {
   "1 amigo em comum": "共通の友達1人",
   "{0} amigos em comum": "共通の友達{0}人",
   "mesmo clube": "同じクラブ",
+  'Nenhum anime da sua lista tem banner ainda.': 'リストのアニメにはまだバナーがありません。',
 };
 
 export default ja;

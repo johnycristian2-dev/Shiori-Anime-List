@@ -1999,6 +1999,7 @@ const en: Record<string, string> = {
   "1 amigo em comum": "1 mutual friend",
   "{0} amigos em comum": "{0} mutual friends",
   "mesmo clube": "same club",
+  'Nenhum anime da sua lista tem banner ainda.': 'None of the anime on your list has a banner yet.',
 };
 
 export default en;
