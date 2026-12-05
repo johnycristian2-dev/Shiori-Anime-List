@@ -12,10 +12,14 @@ create index if not exists chat_reactions_msg_idx on public.chat_reactions (mess
 alter table public.chat_reactions enable row level security;
 drop policy if exists "ver reações" on public.chat_reactions;
 create policy "ver reações" on public.chat_reactions for select using (true);
+create or replace function public.i_can_react()
+returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and not public.is_muted(auth.uid()) and not public.community_paused();
+$$;
+revoke all on function public.i_can_react() from public, anon;
+grant execute on function public.i_can_react() to authenticated;
 drop policy if exists "reagir" on public.chat_reactions;
-create policy "reagir" on public.chat_reactions for insert to authenticated with check (
-  user_id = auth.uid() and not public.is_muted(auth.uid()) and not public.community_paused()
-);
+create policy "reagir" on public.chat_reactions for insert to authenticated with check (user_id = auth.uid() and public.i_can_react());
 drop policy if exists "tirar reação" on public.chat_reactions;
 create policy "tirar reação" on public.chat_reactions for delete to authenticated using (user_id = auth.uid());
 

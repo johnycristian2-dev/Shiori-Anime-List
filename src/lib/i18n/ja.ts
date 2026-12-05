@@ -1901,6 +1901,14 @@ const ja: Record<string, string> = {
   "Um grupo tem de 3 a 20 pessoas.": "グループは3〜20人です。",
   "Você não pode fazer isso nesta conversa.": "この会話ではそれはできません。",
   "Conversa": "会話",
+  "{0} reações {1}": "{1} のリアクション {0}件",
+  "Reagir": "リアクション",
+  "Várias pessoas digitando…": "複数人が入力中…",
+  "você": "あなた",
+  "mencionou você no chat": "チャットであなたをメンションしました",
+  "convidou você pra um clube": "あなたをクラブに招待しました",
+  "entrou no seu clube": "あなたのクラブに参加しました",
+  "ver": "見る",
 };
 
 export default ja;

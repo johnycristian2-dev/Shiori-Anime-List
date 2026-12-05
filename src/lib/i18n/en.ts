@@ -1902,6 +1902,14 @@ const en: Record<string, string> = {
   "Um grupo tem de 3 a 20 pessoas.": "A group has 3 to 20 people.",
   "Você não pode fazer isso nesta conversa.": "You can't do that in this conversation.",
   "Conversa": "Conversation",
+  "{0} reações {1}": "{0} reactions {1}",
+  "Reagir": "React",
+  "Várias pessoas digitando…": "Several people typing…",
+  "você": "you",
+  "mencionou você no chat": "mentioned you in the chat",
+  "convidou você pra um clube": "invited you to a club",
+  "entrou no seu clube": "joined your club",
+  "ver": "view",
 };
 
 export default en;
