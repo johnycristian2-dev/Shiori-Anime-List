@@ -31,6 +31,8 @@ const Moderation = lazyPage(() => import('./pages/Moderation'));
 const Chat = lazyPage(() => import('./pages/Chat'));
 const ChatRoom = lazyPage(() => import('./pages/ChatRoom'));
 const Messages = lazyPage(() => import('./pages/Messages'));
+const Clubs = lazyPage(() => import('./pages/Clubs'));
+const ClubPage = lazyPage(() => import('./pages/ClubPage'));
 const DmThread = lazyPage(() => import('./pages/DmThread'));
 const Roulette = lazyPage(() => import('./pages/Roulette'));
 const StudioPage = lazyPage(() => import('./pages/Studio'));
@@ -78,6 +80,8 @@ export default function App() {
           <Route path="/chat" element={<Chat />} />
           <Route path="/chat/:roomId" element={<ChatRoom />} />
           <Route path="/mensagens" element={<Messages />} />
+          <Route path="/clubes" element={<Clubs />} />
+          <Route path="/clubes/:slug" element={<ClubPage />} />
           <Route path="/mensagens/:id" element={<DmThread />} />
           <Route path="/lista" element={<MyList />} />
           <Route path="/anime/:id" element={<AnimeDetail />} />

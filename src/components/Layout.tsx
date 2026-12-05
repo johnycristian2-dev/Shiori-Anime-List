@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import AnnouncementBar from './AnnouncementBar';
 import { useOutsideClose } from './ui';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Bug, CalendarDays, ChevronDown, Compass, Dices, Gamepad2, Layers, Medal, ListChecks, Map, Menu, Palette, RefreshCw, Search, Gift, Popcorn, Sparkles, Timer, Trophy, Users, X, MessageCircle, Mail } from 'lucide-react';
+import { Bug, CalendarDays, ChevronDown, Compass, Dices, Gamepad2, Layers, Medal, ListChecks, Map, Menu, Palette, RefreshCw, Search, Gift, Popcorn, Sparkles, Timer, Trophy, Users, X, MessageCircle, Mail, Tent } from 'lucide-react';
 import { useCloudUser } from '../sync/cloud';
 import { useDm } from '../sync/dm';
 import { applyTheme, type Theme } from '../lib/themes';
@@ -198,6 +198,21 @@ const NAV = [
 
     jp: '手紙',
     icon: Mail,
+    main: false
+  },
+  {
+    to: '/clubes',
+
+    get label() {
+      return t('Clubes');
+    },
+
+    get short() {
+      return t('Clubes');
+    },
+
+    jp: '部活',
+    icon: Tent,
     main: false
   },
   {

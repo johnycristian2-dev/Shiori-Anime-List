@@ -44,10 +44,11 @@ import { amIAdmin, type MiniProfile } from '../sync/social';
 import { mentionQuery, ReactionChips, ReactionPicker, RichText } from '../components/Reactions';
 import { useAccount } from '../sync/account';
 
-function useRoomInfo(roomId: string) {
+function useRoomInfo(roomId: string, clubTitle?: string) {
   const mediaId = roomId.startsWith('media:') ? Number(roomId.slice(6)) : NaN;
   const media = useMedia(mediaId);
   const title = useTitle();
+  if (roomId.startsWith('club:')) return { title: clubTitle ?? t('Chat do clube'), sub: t('Só membros do clube veem e escrevem aqui'), jp: '部室', media: null as RoomMedia | null, loading: false, error: null };
   if (roomId === 'geral') return { title: t('Sala Geral'), sub: t('Papo livre sobre anime, mangá e tudo mais'), jp: '雑談', media: null as RoomMedia | null, loading: false, error: null };
   if (roomId.startsWith('season:')) {
     const [season, year] = roomId.slice(7).split('-') as [Season, string];
@@ -191,9 +192,10 @@ function IconBtn({ icon: Icon, label, onClick }: { icon: typeof Flag; label: str
   );
 }
 
-export default function ChatRoom() {
-  const roomId = decodeURIComponent(useParams().roomId ?? 'geral');
-  const info = useRoomInfo(roomId);
+export default function ChatRoom({ room: roomProp, title: titleProp, embedded = false }: { room?: string; title?: string; embedded?: boolean } = {}) {
+  const param = useParams().roomId;
+  const roomId = roomProp ?? decodeURIComponent(param ?? 'geral');
+  const info = useRoomInfo(roomId, titleProp);
   const user = useCloudUser((s) => s.user);
   const logged = !!user && !user.is_anonymous;
   const toast = useUI((s) => s.toast);
@@ -369,12 +371,14 @@ export default function ChatRoom() {
   const unit = manga ? t('cap.') : t('ep');
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-14rem)] max-w-4xl flex-col xl:h-[calc(100dvh-10rem)]">
+    <div className={`mx-auto flex max-w-4xl flex-col ${embedded ? 'h-[calc(100dvh-22rem)] min-h-[26rem]' : 'h-[calc(100dvh-14rem)] xl:h-[calc(100dvh-10rem)]'}`}>
       {/* Cabeçalho da sala */}
-      <div className="panel mb-3 flex items-center gap-3 p-3">
-        <Link to="/chat" className="rounded-lg p-1.5 text-muted hover:bg-panel-2 hover:text-ink" aria-label={t('Voltar')}>
-          <ArrowLeft size={18} />
-        </Link>
+      <div className={`panel mb-3 flex items-center gap-3 p-3 ${embedded ? '!py-2' : ''}`}>
+        {!embedded && (
+          <Link to="/chat" className="rounded-lg p-1.5 text-muted hover:bg-panel-2 hover:text-ink" aria-label={t('Voltar')}>
+            <ArrowLeft size={18} />
+          </Link>
+        )}
         {info.media?.cover ? (
           <Link to={mediaPath(info.media)}>
             <img loading="lazy" decoding="async" src={info.media.cover} alt="" className="h-12 w-9 rounded-md border-2 border-black object-cover" />

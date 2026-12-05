@@ -70,7 +70,7 @@ export async function getRoom(id: string) {
 }
 
 export async function listRooms() {
-  const { data, error } = await sb().from('chat_rooms').select('*').not('last_message_at', 'is', null).order('last_message_at', { ascending: false }).limit(40);
+  const { data, error } = await sb().from('chat_rooms').select('*').not('last_message_at', 'is', null).not('id', 'like', 'club:%').order('last_message_at', { ascending: false }).limit(40);
   if (error) throw friendly(error);
   return (data ?? []) as Room[];
 }
