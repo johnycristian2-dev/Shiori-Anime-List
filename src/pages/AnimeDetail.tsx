@@ -8,7 +8,7 @@ import type { ListEntry, ListStatus, Media } from '../types';
 import { useQuery } from '@tanstack/react-query';
 import Avatar from '../components/Avatar';
 import { useCloudUser } from '../sync/cloud';
-import { friendsWithMedia } from '../sync/social';
+import { friendsWithMedia, watchingSame } from '../sync/social';
 import { MediaPosts } from '../components/Posts';
 import { CLOUD_ENABLED } from '../lib/supabase';
 import { activeLists } from '../store/list';
@@ -254,6 +254,7 @@ export default function AnimeDetail() {
 
       <div className="mt-12">
         <FriendsOnMedia mediaId={m.id} manga={manga} />
+        <WatchingNow mediaId={m.id} manga={manga} />
         {CLOUD_ENABLED && (
           <section className="mb-10">
             <SectionTitle title={t('Reviews e reações')} jp="感想" />
@@ -394,6 +395,27 @@ function FriendsOnMedia({ mediaId, manga }: { mediaId: number; manga: boolean })
               </div>
               {r.score > 0 && <div className="text-xs font-black text-yellow">★ {r.score}</div>}
             </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Gente (perfil público) assistindo agora — pra achar com quem comentar o anime */
+function WatchingNow({ mediaId, manga }: { mediaId: number; manga: boolean }) {
+  const q = useQuery({ queryKey: ['watching-same', mediaId], queryFn: () => watchingSame(mediaId), staleTime: 5 * 60_000, enabled: CLOUD_ENABLED });
+  const rows = (q.data ?? []).filter((r) => !r.following);
+  if (!rows.length) return null;
+  return (
+    <section className="mb-10">
+      <SectionTitle title={manga ? t('Quem também está lendo') : t('Quem também está assistindo')} jp="同志" action={<Link to={`/chat/${encodeURIComponent(`media:${mediaId}`)}`}>{t('Ir pro chat →')}</Link>} />
+      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-2">
+        {rows.map((r) => (
+          <Link key={r.user_id} to={`/u/${r.username}`} className="flex w-20 shrink-0 flex-col items-center gap-1 text-center hover:text-pink">
+            <Avatar url={r.avatar_url} name={r.display_name || r.username} size={56} />
+            <span className="w-full truncate text-xs font-extrabold">{r.display_name || r.username}</span>
+            {r.progress > 0 && <span className="text-[10px] font-bold text-muted">{manga ? t('cap.') : t('ep')} {r.progress}</span>}
           </Link>
         ))}
       </div>

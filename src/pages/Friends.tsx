@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, Check, Search, ShieldCheck, UserPlus, Users, X } from 'lucide-react';
+import { Bell, Check, Search, Share2, ShieldCheck, UserPlus, Users, X } from 'lucide-react';
 import { EmptyState, ErrorBox, SectionTitle, Spinner, useDebounced } from '../components/ui';
 import { ActivityItem, SocialActions, timeAgo, UserLink } from '../components/Social';
 import { PostCard, PostComposer } from '../components/Posts';
@@ -10,7 +10,7 @@ import { mediaPath } from '../lib/media';
 import { t } from '../lib/i18n';
 import { CLOUD_ENABLED } from '../lib/supabase';
 import { useUI } from '../store/ui';
-import { openAuth } from '../sync/account';
+import { openAuth, useAccount } from '../sync/account';
 import { useCloudUser } from '../sync/cloud';
 import {
   acceptRequest,
@@ -23,9 +23,10 @@ import {
   useSocial,
   type Activity,
   type MiniProfile,
+  suggestPeople,
 } from '../sync/social';
 
-type Tab = 'feed' | 'friends' | 'requests' | 'following' | 'followers' | 'alerts' | 'search';
+type Tab = 'feed' | 'discover' | 'friends' | 'requests' | 'following' | 'followers' | 'alerts' | 'search';
 
 type FeedItem = { at: string; activity?: Activity; post?: Post; author?: MiniProfile; liked?: boolean };
 
@@ -233,6 +234,76 @@ function SearchPeople() {
   );
 }
 
+function InviteCard() {
+  const toast = useUI((s) => s.toast);
+  const username = useAccount((s) => s.profile?.username);
+  if (!username) return null;
+  const url = `https://shiori.com.br/u/${username}`;
+  const share = async () => {
+    const text = t('Bora montar nossa lista de anime juntos no Shiori? Me segue lá:');
+    try {
+      if (navigator.share) await navigator.share({ title: 'Shiori 栞', text, url });
+      else {
+        await navigator.clipboard.writeText(`${text} ${url}`);
+        toast(t('Link copiado! Mande pros amigos.'));
+      }
+    } catch {
+      /* cancelou */
+    }
+  };
+  return (
+    <div className="panel flex flex-wrap items-center gap-3 p-4">
+      <div className="min-w-0 flex-1">
+        <div className="font-display text-lg">{t('Chame seus amigos')}</div>
+        <p className="text-sm text-muted">{t('Mande o link do seu perfil: quem entrar já pode te seguir, conversar e entrar nos seus clubes.')}</p>
+      </div>
+      <button className="manga-btn" onClick={share}>
+        <Share2 size={16} /> {t('Convidar')}
+      </button>
+    </div>
+  );
+}
+
+function Discover() {
+  const q = useQuery({ queryKey: ['suggestions'], queryFn: suggestPeople, staleTime: 5 * 60_000 });
+  return (
+    <div className="space-y-4">
+      <InviteCard />
+      <h3 className="font-display text-lg">{t('Gente com o seu gosto')}</h3>
+      {q.isLoading ? (
+        <Center />
+      ) : q.error ? (
+        <ErrorBox error={q.error} onRetry={() => q.refetch()} />
+      ) : !q.data?.length ? (
+        <p className="panel p-6 text-center text-sm font-bold text-muted">{t('Ainda não achamos ninguém parecido com você. Quanto mais animes na sua lista, melhores as sugestões. Entre também em clubes!')}</p>
+      ) : (
+        <div className="grid gap-2.5 md:grid-cols-2">
+          {q.data.map((p) => (
+            <div key={p.user_id} className="panel flex flex-wrap items-center justify-between gap-3 p-3">
+              <UserLink
+                p={p}
+                sub={
+                  <span className="block text-xs font-bold text-muted">
+                    {[
+                      p.common ? t('{0} animes em comum', p.common) : null,
+                      p.mutuals ? (p.mutuals === 1 ? t('1 amigo em comum') : t('{0} amigos em comum', p.mutuals)) : null,
+                      p.clubs ? t('mesmo clube') : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    {p.sample.length > 0 && <span className="block truncate text-[11px] opacity-80">{p.sample.join(', ')}</span>}
+                  </span>
+                }
+              />
+              <SocialActions user={p} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const Center = () => (
   <div className="grid h-40 place-items-center">
     <Spinner className="h-8 w-8 text-pink" />
@@ -255,6 +326,7 @@ export default function Friends() {
     () =>
       [
         { id: 'feed', label: t('Feed') },
+        { id: 'discover', label: t('Descobrir') },
         { id: 'friends', label: t('Amigos'), n: conns.data?.friends.length },
         { id: 'requests', label: t('Pedidos'), n: pending || undefined, hot: pending > 0 },
         { id: 'following', label: t('Seguindo'), n: conns.data?.following.length },
@@ -297,6 +369,7 @@ export default function Friends() {
       {tab === 'feed' && <Feed />}
       {tab === 'alerts' && <Alerts />}
       {tab === 'search' && <SearchPeople />}
+      {tab === 'discover' && <Discover />}
       {['friends', 'requests', 'following', 'followers'].includes(tab) &&
         (conns.isLoading ? (
           <Center />

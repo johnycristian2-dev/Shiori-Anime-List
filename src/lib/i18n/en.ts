@@ -1985,6 +1985,20 @@ const en: Record<string, string> = {
   "Para sua segurança, quem tem menos de 18 anos pode entrar em clubes e ler, mas não criar nem escrever.": "For your safety, under-18s can join and read clubs, but not create or post.",
   "Tem termos ofensivos no texto.": "The text has offensive terms.",
   "Você não pode fazer isso neste clube.": "You can't do that in this club.",
+  "Quem também está lendo": "Also reading",
+  "Quem também está assistindo": "Also watching",
+  "Ir pro chat →": "Go to chat →",
+  "Bora montar nossa lista de anime juntos no Shiori? Me segue lá:": "Let's build our anime lists together on Shiori? Follow me there:",
+  "Link copiado! Mande pros amigos.": "Link copied! Send it to your friends.",
+  "Chame seus amigos": "Invite your friends",
+  "Mande o link do seu perfil: quem entrar já pode te seguir, conversar e entrar nos seus clubes.": "Send your profile link: whoever joins can follow you, chat and join your clubs.",
+  "Convidar": "Invite",
+  "Gente com o seu gosto": "People with your taste",
+  "Ainda não achamos ninguém parecido com você. Quanto mais animes na sua lista, melhores as sugestões. Entre também em clubes!": "We haven't found anyone like you yet. The more anime on your list, the better the suggestions. Join some clubs too!",
+  "{0} animes em comum": "{0} anime in common",
+  "1 amigo em comum": "1 mutual friend",
+  "{0} amigos em comum": "{0} mutual friends",
+  "mesmo clube": "same club",
 };
 
 export default en;

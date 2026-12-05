@@ -1984,6 +1984,20 @@ const ja: Record<string, string> = {
   "Para sua segurança, quem tem menos de 18 anos pode entrar em clubes e ler, mas não criar nem escrever.": "安全のため、18歳未満はクラブに参加して読めますが、作成や投稿はできません。",
   "Tem termos ofensivos no texto.": "不適切な言葉が含まれています。",
   "Você não pode fazer isso neste clube.": "このクラブではそれはできません。",
+  "Quem também está lendo": "一緒に読んでいる人",
+  "Quem também está assistindo": "一緒に見ている人",
+  "Ir pro chat →": "チャットへ →",
+  "Bora montar nossa lista de anime juntos no Shiori? Me segue lá:": "Shioriで一緒にアニメリストを作ろう！フォローしてね：",
+  "Link copiado! Mande pros amigos.": "リンクをコピーしました！友達に送ろう。",
+  "Chame seus amigos": "友達を呼ぼう",
+  "Mande o link do seu perfil: quem entrar já pode te seguir, conversar e entrar nos seus clubes.": "プロフィールのリンクを送ろう：参加した人はフォロー、チャット、クラブ参加ができます。",
+  "Convidar": "招待",
+  "Gente com o seu gosto": "好みが似ている人",
+  "Ainda não achamos ninguém parecido com você. Quanto mais animes na sua lista, melhores as sugestões. Entre também em clubes!": "まだ似ている人が見つかりません。リストのアニメが多いほど良い提案になります。クラブにも参加してみよう！",
+  "{0} animes em comum": "共通のアニメ{0}作品",
+  "1 amigo em comum": "共通の友達1人",
+  "{0} amigos em comum": "共通の友達{0}人",
+  "mesmo clube": "同じクラブ",
 };
 
 export default ja;

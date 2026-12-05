@@ -357,3 +357,25 @@ export async function setReportStatus(id: number, status: 'resolved' | 'dismisse
   const { error } = await sb().from('reports').update({ status, resolved_at: status === 'open' ? null : new Date().toISOString() }).eq('id', id);
   if (error) throw friendly(error);
 }
+
+// ───────────── Descobrir pessoas ─────────────
+export interface Suggestion extends MiniProfile {
+  common: number;
+  mutuals: number;
+  clubs: number;
+  sample: string[];
+}
+export async function suggestPeople() {
+  const { data, error } = await sb().rpc('suggest_people', { p_limit: 24 });
+  if (error) throw friendly(error);
+  return (data ?? []) as Suggestion[];
+}
+export interface WatchingSame extends MiniProfile {
+  progress: number;
+  following: boolean;
+}
+export async function watchingSame(mediaId: number) {
+  if (!supabase) return [] as WatchingSame[];
+  const { data } = await supabase.rpc('watching_same', { p_media: mediaId, p_limit: 12 });
+  return (data ?? []) as WatchingSame[];
+}
