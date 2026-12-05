@@ -2000,6 +2000,10 @@ const en: Record<string, string> = {
   "{0} amigos em comum": "{0} mutual friends",
   "mesmo clube": "same club",
   'Nenhum anime da sua lista tem banner ainda.': 'None of the anime on your list has a banner yet.',
+  'Banners de animes': 'Anime banners',
+  'Pesquisar anime': 'Search anime',
+  'Pesquisar qualquer anime…': 'Search any anime…',
+  'Nenhum banner encontrado.': 'No banner found.',
 };
 
 export default en;

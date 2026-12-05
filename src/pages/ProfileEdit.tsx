@@ -112,31 +112,59 @@ function AvatarPicker({ favorites, onPick, onClose }: { favorites: ListEntry[]; 
   );
 }
 
-/** Escolher banner: imagem de um anime da sua lista */
+type BannerMedia = { id: number; bannerImage: string | null; title: { romaji: string } };
+const BANNER_FIELDS = 'id bannerImage title{romaji}';
+
+/** Escolher banner: imagem de um anime da sua lista (animes primeiro) ou de qualquer anime pesquisado */
 function BannerPicker({ entries, onPick, onClose }: { entries: ListEntry[]; onPick: (url: string) => void; onClose: () => void }) {
-  const ids = entries.slice(0, 50).map((e) => e.mediaId);
-  const q = useQuery({
+  const [text, setText] = useState('');
+  const search = useDebounced(text.trim(), 450);
+  // animes antes dos mangás (mangás quase nunca têm banner); até 100, em 2 pedidos de 50
+  const ids = useMemo(() => {
+    const anime = entries.filter((e) => (e.type ?? 'ANIME') === 'ANIME');
+    const manga = entries.filter((e) => e.type === 'MANGA');
+    return [...anime, ...manga].slice(0, 100).map((e) => e.mediaId);
+  }, [entries]);
+  const mine = useQuery({
     queryKey: ['banner-pick', ids.join(',')],
     enabled: ids.length > 0,
+    staleTime: 30 * 60_000,
     queryFn: async () => {
-      const r = await gql<{ Page: { media: { id: number; bannerImage: string | null; title: { romaji: string } }[] } }>(
-        'query($ids:[Int]){Page(perPage:50){media(id_in:$ids){id bannerImage title{romaji}}}}',
-        { ids },
+      const parts = [ids.slice(0, 50), ids.slice(50)].filter((p) => p.length);
+      const pages = await Promise.all(
+        parts.map((p) => gql<{ Page: { media: BannerMedia[] } }>(`query($ids:[Int]){Page(perPage:50){media(id_in:$ids){${BANNER_FIELDS}}}}`, { ids: p })),
+      );
+      const all = pages.flatMap((r) => r.Page.media).filter((m) => m.bannerImage);
+      return all.sort((x, y) => ids.indexOf(x.id) - ids.indexOf(y.id));
+    },
+  });
+  const found = useQuery({
+    queryKey: ['banner-search', search],
+    enabled: search.length >= 2,
+    staleTime: 30 * 60_000,
+    queryFn: async () => {
+      const r = await gql<{ Page: { media: BannerMedia[] } }>(
+        `query($s:String){Page(perPage:30){media(search:$s,type:ANIME,isAdult:false,sort:POPULARITY_DESC){${BANNER_FIELDS}}}}`,
+        { s: search },
       );
       return r.Page.media.filter((m) => m.bannerImage);
     },
   });
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), []);
+  const q = search.length >= 2 ? found : mine;
   return (
-    <div ref={box} className="panel pop-in mb-6 space-y-3 p-4">
+    <div ref={useScrollIn()} className="panel pop-in mb-6 space-y-3 p-4">
       <div className="flex items-center justify-between gap-2">
-        <b className="text-sm">{t('Banners dos animes da sua lista')}</b>
+        <b className="text-sm">{search.length >= 2 ? t('Banners de animes') : t('Banners dos animes da sua lista')}</b>
         <button className="manga-btn ghost !p-1.5" onClick={onClose} aria-label={t('Fechar')}>
           <X size={14} />
         </button>
       </div>
-      {!ids.length ? (
+      <label className="relative block">
+        <span className="sr-only">{t('Pesquisar anime')}</span>
+        <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+        <input className="field !pl-8" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('Pesquisar qualquer anime…')} />
+      </label>
+      {search.length < 2 && !ids.length ? (
         <p className="text-sm text-muted">{t('Adicione animes à sua lista pra usar os banners deles.')}</p>
       ) : q.isLoading ? (
         <div className="grid h-24 place-items-center">
@@ -150,7 +178,7 @@ function BannerPicker({ entries, onPick, onClose }: { entries: ListEntry[]; onPi
           </button>
         </div>
       ) : !q.data?.length ? (
-        <p className="text-sm text-muted">{t('Nenhum anime da sua lista tem banner ainda.')}</p>
+        <p className="text-sm text-muted">{search.length >= 2 ? t('Nenhum banner encontrado.') : t('Nenhum anime da sua lista tem banner ainda.')}</p>
       ) : (
         <div className="grid max-h-96 gap-2 overflow-y-auto sm:grid-cols-2">
           {q.data.map((m) => (
@@ -163,6 +191,13 @@ function BannerPicker({ entries, onPick, onClose }: { entries: ListEntry[]; onPi
       )}
     </div>
   );
+}
+
+/** Rola até o painel quando ele abre */
+function useScrollIn() {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), []);
+  return box;
 }
 
 export default function ProfileEdit() {
