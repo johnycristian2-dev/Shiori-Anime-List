@@ -9,6 +9,7 @@ import { watchPreloadErrors } from "./lib/lazyPage";
 import { watchErrors } from "./lib/errorLog";
 import { getLang, loadLang } from "./lib/i18n";
 import { wireAccount } from "./sync/account";
+import { wireDm } from './sync/dm';
 import { wireSocial } from "./sync/social";
 import { startAniListSync } from "./sync/anilistSync";
 import "./index.css";
@@ -27,6 +28,7 @@ watchPreloadErrors();
 watchErrors();
 wireAccount();
 wireSocial();
+wireDm();
 startCloudSync();
 startAniListSync();
 

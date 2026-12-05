@@ -28,11 +28,15 @@ Deno.serve(async (req) => {
   if (!b || typeof b.title !== 'string') return new Response('corpo', { status: 400 });
   const path = typeof b.url === 'string' && b.url.startsWith('/') ? b.url : '/moderacao';
 
-  // só quem ainda é da equipe recebe (se a pessoa perdeu o cargo, o aviso para)
-  const { data: subs } = await db.from('push_subscriptions').select('id,user_id,endpoint,p256dh,auth').eq('staff', true);
+  // aviso direto pra pessoas (mensagem nova, menção, convite): vai pra todos os aparelhos delas
+  const direct: string[] = Array.isArray(b.users) ? b.users.filter((x: unknown) => typeof x === 'string').slice(0, 50) : [];
+  // senão, só quem ainda é da equipe recebe (se a pessoa perdeu o cargo, o aviso para)
+  const { data: subs } = direct.length
+    ? await db.from('push_subscriptions').select('id,user_id,endpoint,p256dh,auth').in('user_id', direct)
+    : await db.from('push_subscriptions').select('id,user_id,endpoint,p256dh,auth').eq('staff', true);
   const users = [...new Set((subs ?? []).map((s) => s.user_id))];
-  const staff = new Set<string>();
-  if (users.length) {
+  const staff = new Set<string>(direct);
+  if (users.length && !direct.length) {
     const [{ data: admins }, { data: owners }] = await Promise.all([
       db.from('admins').select('user_id').in('user_id', users),
       db.from('user_perks').select('user_id').eq('owner', true).in('user_id', users),
@@ -42,11 +46,11 @@ Deno.serve(async (req) => {
 
   webpush.setVapidDetails('mailto:contato@shiori.com.br', get('vapid_public'), get('vapid_private'));
   const payload = JSON.stringify({
-    title: `🛡️ ${b.title}`.slice(0, 80),
+    title: (direct.length ? String(b.title) : `🛡️ ${b.title}`).slice(0, 80),
     body: String(b.body ?? '').slice(0, 180),
     icon: `${SITE}/pwa-192.png`,
     url: `${SITE}${path}`,
-    tag: `staff-${b.kind ?? 'x'}-${Date.now()}`,
+    tag: direct.length ? `${b.kind ?? 'x'}-${path}` : `staff-${b.kind ?? 'x'}-${Date.now()}`,
   });
   let sent = 0;
   for (const s of subs ?? []) {

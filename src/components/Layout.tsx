@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import AnnouncementBar from './AnnouncementBar';
 import { useOutsideClose } from './ui';
 import { NavLink, useLocation } from 'react-router-dom';
-import { Bug, CalendarDays, ChevronDown, Compass, Dices, Gamepad2, Layers, Medal, ListChecks, Map, Menu, Palette, RefreshCw, Search, Gift, Popcorn, Sparkles, Timer, Trophy, Users, X, MessageCircle } from 'lucide-react';
+import { Bug, CalendarDays, ChevronDown, Compass, Dices, Gamepad2, Layers, Medal, ListChecks, Map, Menu, Palette, RefreshCw, Search, Gift, Popcorn, Sparkles, Timer, Trophy, Users, X, MessageCircle, Mail } from 'lucide-react';
+import { useCloudUser } from '../sync/cloud';
+import { useDm } from '../sync/dm';
 import { applyTheme, type Theme } from '../lib/themes';
 import { useActiveTheme } from '../lib/useTheme';
 import SearchModal from './SearchModal';
@@ -181,6 +183,21 @@ const NAV = [
 
     jp: 'ガチャ',
     icon: Dices,
+    main: false
+  },
+  {
+    to: '/mensagens',
+
+    get label() {
+      return t('Mensagens');
+    },
+
+    get short() {
+      return t('Mensagens');
+    },
+
+    jp: '手紙',
+    icon: Mail,
     main: false
   },
   {
@@ -494,6 +511,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <kbd className="hidden rounded border border-line px-1.5 text-[10px] 2xl:inline">{t('Ctrl K')}</kbd>
           </button>
           <SyncBadge />
+          <DmButton />
           <EpisodeBell />
           <div className="hidden sm:block">
             <LangSwitch />
@@ -577,5 +595,22 @@ export default function Layout({ children }: { children: ReactNode }) {
       <SearchModal open={search} onClose={() => setSearch(false)} />
       <Toasts />
     </div>
+  );
+}
+
+/** Atalho pras mensagens com o número de não lidas (só aparece logado) */
+function DmButton() {
+  const user = useCloudUser((s) => s.user);
+  const unread = useDm((s) => s.unread);
+  if (!user || user.is_anonymous) return null;
+  return (
+    <NavLink to="/mensagens" className="manga-btn ghost relative !p-2" aria-label={unread ? t('Mensagens ({0} não lidas)', unread) : t('Mensagens')} title={t('Mensagens')}>
+      <Mail size={18} />
+      {unread > 0 && (
+        <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full border-2 border-black bg-pink px-1 text-[10px] font-black text-[var(--on-pink)]">
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
+    </NavLink>
   );
 }

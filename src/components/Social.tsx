@@ -1,15 +1,16 @@
 import { useCallback, useRef, useState } from 'react';
 import Badges from './Badges';
 import { createPortal } from 'react-dom';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Ban, Check, Clock, Flag, MoreHorizontal, Trash2, UserCheck, UserMinus, UserPlus, X } from 'lucide-react';
+import { Ban, Check, Clock, Flag, Mail, MoreHorizontal, Trash2, UserCheck, UserMinus, UserPlus, X } from 'lucide-react';
 import { t, locale } from '../lib/i18n';
 import { useTitle } from '../lib/format';
 import { mediaPath } from '../lib/media';
 import { useUI } from '../store/ui';
 import { openAuth } from '../sync/account';
 import { useCloudUser } from '../sync/cloud';
+import { openDirect } from '../sync/dm';
 import {
   block,
   deleteActivity,
@@ -93,6 +94,7 @@ export function SocialActions({ user, onBlocked }: { user: MiniProfile; onBlocke
   const [busy, setBusy] = useState(false);
   const [menu, setMenu] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const nav = useNavigate();
   const box = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setMenu(false), []);
   useOutsideClose(box, menu, close);
@@ -167,6 +169,17 @@ export function SocialActions({ user, onBlocked }: { user: MiniProfile; onBlocke
     <div className="relative flex items-center gap-2" ref={box}>
       {r?.followsMe === 'accepted' && !friends && <span className="chip !py-0.5 !text-[11px]">{t('Segue você')}</span>}
       {main}
+      {friends && (
+        <button
+          className="manga-btn ghost !p-2"
+          disabled={busy}
+          title={t('Mandar mensagem')}
+          aria-label={t('Mandar mensagem')}
+          onClick={() => act(async () => nav(`/mensagens/${await openDirect(user.user_id)}`))}
+        >
+          <Mail size={18} />
+        </button>
+      )}
       <button className="manga-btn ghost !p-2" onClick={() => setMenu((v) => !v)} aria-label={t('Mais opções')}>
         <MoreHorizontal size={18} />
       </button>
@@ -213,7 +226,20 @@ export function SocialActions({ user, onBlocked }: { user: MiniProfile; onBlocke
   );
 }
 
-export function ReportDialog({ user, kind, targetId, onClose }: { user: MiniProfile; kind: 'profile' | 'activity' | 'post' | 'comment' | 'message'; targetId?: string; onClose: () => void }) {
+export function ReportDialog({
+  user,
+  kind,
+  targetId,
+  onClose,
+  submit,
+}: {
+  user: MiniProfile;
+  kind: 'profile' | 'activity' | 'post' | 'comment' | 'message' | 'dm' | 'club';
+  targetId?: string;
+  onClose: () => void;
+  /** envio próprio (ex.: DM, que copia a mensagem pro painel) */
+  submit?: (reason: ReportReason, details: string) => Promise<void>;
+}) {
   const toast = useUI((s) => s.toast);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');
@@ -251,7 +277,8 @@ export function ReportDialog({ user, kind, targetId, onClose }: { user: MiniProf
             if (!reason) return;
             setBusy(true);
             try {
-              await report({ targetUser: user.user_id, kind, targetId, reason, details });
+              if (submit) await submit(reason, details);
+              else await report({ targetUser: user.user_id, kind: kind as 'profile', targetId, reason, details });
               if (alsoBlock) await block(user.user_id);
               toast(t('Denúncia enviada. Obrigado por ajudar a manter o Shiori seguro.'));
               onClose();
